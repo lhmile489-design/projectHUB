@@ -10,6 +10,5 @@ test-results/
 mygo_windows_*.syso
 sse.log
 docs/demo/
-spikes/
 .claude/
 .agents/
