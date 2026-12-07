@@ -1,0 +1,347 @@
+{
+  "given": "m4-sample",
+  "ignore": [
+    "items.*.updatedAt"
+  ],
+  "name": "projects-list-m4-sample-200",
+  "now": "2026-12-04T09:00:00+08:00",
+  "request": {
+    "method": "GET",
+    "path": "/api/projects"
+  },
+  "response": {
+    "body": {
+      "items": [
+        {
+          "dueDate": "2026-12-02",
+          "groupId": 1,
+          "id": 1,
+          "memberIds": [
+            1
+          ],
+          "name": "Overdue A",
+          "openTaskCount": 1,
+          "owner": {
+            "disabled": false,
+            "displayName": "管理员",
+            "id": 1
+          },
+          "progress": 30,
+          "risk": {
+            "daysLeft": -2,
+            "level": "overdue",
+            "reason": "已超过截止日期 2 天",
+            "timeProgress": 100
+          },
+          "startDate": "2026-11-20",
+          "status": "active",
+          "tags": [],
+          "updatedAt": "2026-12-04T08:00:00+07:00",
+          "version": 1
+        },
+        {
+          "dueDate": "2026-12-20",
+          "groupId": 1,
+          "id": 2,
+          "memberIds": [
+            1,
+            2
+          ],
+          "name": "Blocked B",
+          "openTaskCount": 1,
+          "owner": {
+            "disabled": false,
+            "displayName": "管理员",
+            "id": 1
+          },
+          "progress": 20,
+          "risk": {
+            "daysLeft": 16,
+            "level": "blocked",
+            "reason": "处于阻塞状态，需要推动",
+            "timeProgress": 47
+          },
+          "startDate": "2026-11-20",
+          "status": "blocked",
+          "tags": [],
+          "updatedAt": "2026-12-04T08:00:00+07:00",
+          "version": 1
+        },
+        {
+          "dueDate": "2026-12-04",
+          "groupId": 1,
+          "id": 3,
+          "memberIds": [
+            1
+          ],
+          "name": "Urgent C",
+          "openTaskCount": 1,
+          "owner": {
+            "disabled": false,
+            "displayName": "管理员",
+            "id": 1
+          },
+          "progress": 70,
+          "risk": {
+            "daysLeft": 0,
+            "level": "urgent",
+            "reason": "今天到期",
+            "timeProgress": 100
+          },
+          "startDate": "2026-11-30",
+          "status": "active",
+          "tags": [],
+          "updatedAt": "2026-12-04T08:00:00+07:00",
+          "version": 1
+        },
+        {
+          "dueDate": "2026-12-14",
+          "groupId": 1,
+          "id": 4,
+          "memberIds": [
+            1
+          ],
+          "name": "Slipping D",
+          "openTaskCount": 0,
+          "owner": {
+            "disabled": false,
+            "displayName": "管理员",
+            "id": 1
+          },
+          "progress": 10,
+          "risk": {
+            "daysLeft": 10,
+            "level": "slipping",
+            "reason": "时间已过 67% 但进度只有 10%",
+            "timeProgress": 67
+          },
+          "startDate": "2026-11-14",
+          "status": "active",
+          "tags": [],
+          "updatedAt": "2026-12-04T08:00:00+07:00",
+          "version": 1
+        },
+        {
+          "dueDate": "2026-12-10",
+          "groupId": 1,
+          "id": 5,
+          "memberIds": [
+            1
+          ],
+          "name": "Soon E",
+          "openTaskCount": 0,
+          "owner": {
+            "disabled": false,
+            "displayName": "管理员",
+            "id": 1
+          },
+          "progress": 60,
+          "risk": {
+            "daysLeft": 6,
+            "level": "soon",
+            "reason": "还剩 6 天",
+            "timeProgress": 70
+          },
+          "startDate": "2026-11-20",
+          "status": "active",
+          "tags": [],
+          "updatedAt": "2026-12-04T08:00:00+07:00",
+          "version": 1
+        },
+        {
+          "dueDate": null,
+          "groupId": 1,
+          "id": 6,
+          "memberIds": [
+            1
+          ],
+          "name": "Unscheduled F",
+          "openTaskCount": 1,
+          "owner": {
+            "disabled": false,
+            "displayName": "管理员",
+            "id": 1
+          },
+          "progress": 0,
+          "risk": {
+            "daysLeft": null,
+            "level": "unscheduled",
+            "reason": "未设置截止日期",
+            "timeProgress": null
+          },
+          "startDate": "2026-11-20",
+          "status": "active",
+          "tags": [],
+          "updatedAt": "2026-12-04T08:00:00+07:00",
+          "version": 1
+        },
+        {
+          "dueDate": "2026-12-24",
+          "groupId": 1,
+          "id": 7,
+          "memberIds": [
+            1
+          ],
+          "name": "Normal G",
+          "openTaskCount": 1,
+          "owner": {
+            "disabled": false,
+            "displayName": "管理员",
+            "id": 1
+          },
+          "progress": 50,
+          "risk": {
+            "daysLeft": 20,
+            "level": "normal",
+            "reason": "还剩 20 天，节奏正常",
+            "timeProgress": 13
+          },
+          "startDate": "2026-12-01",
+          "status": "active",
+          "tags": [],
+          "updatedAt": "2026-12-04T08:00:00+07:00",
+          "version": 1
+        },
+        {
+          "dueDate": "2026-12-30",
+          "groupId": 1,
+          "id": 10,
+          "memberIds": [
+            1
+          ],
+          "name": "Normal I",
+          "openTaskCount": 0,
+          "owner": {
+            "disabled": false,
+            "displayName": "管理员",
+            "id": 1
+          },
+          "progress": 40,
+          "risk": {
+            "daysLeft": 26,
+            "level": "normal",
+            "reason": "还剩 26 天，节奏正常",
+            "timeProgress": 13
+          },
+          "startDate": "2026-11-30",
+          "status": "active",
+          "tags": [],
+          "updatedAt": "2026-12-04T08:00:00+07:00",
+          "version": 1
+        },
+        {
+          "dueDate": "2026-12-31",
+          "groupId": 1,
+          "id": 13,
+          "memberIds": [
+            1
+          ],
+          "name": "Normal L",
+          "openTaskCount": 0,
+          "owner": {
+            "disabled": false,
+            "displayName": "管理员",
+            "id": 1
+          },
+          "progress": 20,
+          "risk": {
+            "daysLeft": 27,
+            "level": "normal",
+            "reason": "还剩 27 天，节奏正常",
+            "timeProgress": 7
+          },
+          "startDate": "2026-12-02",
+          "status": "active",
+          "tags": [],
+          "updatedAt": "2026-12-04T08:00:00+07:00",
+          "version": 1
+        },
+        {
+          "dueDate": "2026-12-01",
+          "groupId": 1,
+          "id": 11,
+          "memberIds": [
+            1
+          ],
+          "name": "Done J",
+          "openTaskCount": 0,
+          "owner": {
+            "disabled": false,
+            "displayName": "管理员",
+            "id": 1
+          },
+          "progress": 100,
+          "risk": {
+            "daysLeft": -3,
+            "level": "done",
+            "reason": "已交付",
+            "timeProgress": 100
+          },
+          "startDate": "2026-11-01",
+          "status": "done",
+          "tags": [],
+          "updatedAt": "2026-12-04T08:00:00+07:00",
+          "version": 1
+        },
+        {
+          "dueDate": "2026-12-03",
+          "groupId": 1,
+          "id": 8,
+          "memberIds": [
+            1
+          ],
+          "name": "Done H",
+          "openTaskCount": 0,
+          "owner": {
+            "disabled": false,
+            "displayName": "管理员",
+            "id": 1
+          },
+          "progress": 100,
+          "risk": {
+            "daysLeft": -1,
+            "level": "done",
+            "reason": "已交付",
+            "timeProgress": 100
+          },
+          "startDate": "2026-11-01",
+          "status": "done",
+          "tags": [],
+          "updatedAt": "2026-12-04T08:00:00+07:00",
+          "version": 1
+        },
+        {
+          "dueDate": "2026-12-05",
+          "groupId": 1,
+          "id": 12,
+          "memberIds": [
+            1
+          ],
+          "name": "Done K",
+          "openTaskCount": 0,
+          "owner": {
+            "disabled": false,
+            "displayName": "管理员",
+            "id": 1
+          },
+          "progress": 100,
+          "risk": {
+            "daysLeft": 1,
+            "level": "done",
+            "reason": "已交付",
+            "timeProgress": 97
+          },
+          "startDate": "2026-11-05",
+          "status": "done",
+          "tags": [],
+          "updatedAt": "2026-12-04T08:00:00+07:00",
+          "version": 1
+        }
+      ],
+      "today": "2026-12-04",
+      "weekEnd": "2026-12-06",
+      "weekStart": "2026-11-30"
+    },
+    "status": 200
+  }
+}

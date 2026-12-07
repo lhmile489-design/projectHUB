@@ -1,0 +1,9 @@
+node_modules/
+dist/
+build/
+.mygo/
+docs/
+spikes/
+test-results/
+bun.lock
+src/mygo.ts

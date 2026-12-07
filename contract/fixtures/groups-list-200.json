@@ -1,0 +1,15 @@
+{
+  "name": "groups-list-200",
+  "given": "admin-session",
+  "request": { "method": "GET", "path": "/api/groups" },
+  "response": {
+    "status": 200,
+    "body": {
+      "items": [
+        { "id": 1, "name": "公司项目", "sortOrder": 1, "version": 1 },
+        { "id": 2, "name": "日常工作", "sortOrder": 2, "version": 1 },
+        { "id": 3, "name": "其他项目", "sortOrder": 3, "version": 1 }
+      ]
+    }
+  }
+}

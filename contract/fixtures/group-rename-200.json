@@ -1,0 +1,14 @@
+{
+  "name": "group-rename-200",
+  "given": "admin-session",
+  "request": {
+    "method": "PATCH",
+    "path": "/api/groups/1",
+    "headers": { "Origin": "http://example.com" },
+    "body": { "baseVersion": 1, "name": "公司项目改" }
+  },
+  "response": {
+    "status": 200,
+    "body": { "id": 1, "name": "公司项目改", "sortOrder": 1, "version": 2 }
+  }
+}

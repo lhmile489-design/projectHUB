@@ -1,0 +1,6 @@
+{
+  "name": "trash-list-empty-200",
+  "given": "admin-session",
+  "request": { "method": "GET", "path": "/api/trash" },
+  "response": { "status": 200, "body": { "items": [] } }
+}

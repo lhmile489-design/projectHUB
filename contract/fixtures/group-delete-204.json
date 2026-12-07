@@ -1,0 +1,10 @@
+{
+  "name": "group-delete-204",
+  "given": "admin-session",
+  "request": {
+    "method": "DELETE",
+    "path": "/api/groups/1",
+    "headers": { "Origin": "http://example.com" }
+  },
+  "response": { "status": 204, "body": null }
+}

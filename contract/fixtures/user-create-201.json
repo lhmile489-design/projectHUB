@@ -1,0 +1,30 @@
+{
+  "name": "user-create-201",
+  "given": "admin-session",
+  "request": {
+    "method": "POST",
+    "path": "/api/users",
+    "headers": { "Origin": "http://example.com" },
+    "body": {
+      "requestId": "22222222-2222-4222-8222-222222222222",
+      "username": "lisi",
+      "displayName": "李四",
+      "role": "member",
+      "initialPassword": "$TEST_PASSWORD"
+    }
+  },
+  "response": {
+    "status": 201,
+    "body": {
+      "id": 2,
+      "username": "lisi",
+      "displayName": "李四",
+      "role": "member",
+      "disabled": false,
+      "disabledAt": null,
+      "createdAt": "ignored",
+      "version": 1
+    }
+  },
+  "ignore": ["createdAt"]
+}

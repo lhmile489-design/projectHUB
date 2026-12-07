@@ -1,0 +1,33 @@
+{
+  "name": "users-list-200",
+  "given": "admin-and-member",
+  "request": { "method": "GET", "path": "/api/users" },
+  "response": {
+    "status": 200,
+    "body": {
+      "items": [
+        {
+          "id": 1,
+          "username": "admin",
+          "displayName": "管理员",
+          "role": "admin",
+          "disabled": false,
+          "disabledAt": null,
+          "createdAt": "ignored",
+          "version": 1
+        },
+        {
+          "id": 2,
+          "username": "member",
+          "displayName": "成员",
+          "role": "member",
+          "disabled": false,
+          "disabledAt": null,
+          "createdAt": "ignored",
+          "version": 1
+        }
+      ]
+    }
+  },
+  "ignore": ["items.0.createdAt", "items.1.createdAt"]
+}

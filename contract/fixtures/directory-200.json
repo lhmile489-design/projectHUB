@@ -1,0 +1,14 @@
+{
+  "name": "directory-200",
+  "given": "admin-and-member",
+  "request": { "method": "GET", "path": "/api/directory" },
+  "response": {
+    "status": 200,
+    "body": {
+      "items": [
+        { "id": 1, "displayName": "管理员", "disabled": false },
+        { "id": 2, "displayName": "成员", "disabled": false }
+      ]
+    }
+  }
+}

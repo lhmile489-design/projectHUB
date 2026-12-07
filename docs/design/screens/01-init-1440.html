@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>01 初始化页 1440 - ProjectHub 局域网版设计稿</title>
+  <link rel="stylesheet" href="../tokens.css" />
+  <link rel="stylesheet" href="../design-system.css" />
+</head>
+<body>
+  <div class="screen-stage">
+    <div class="artboard-caption">
+      <div class="row gap-2">
+        <span class="mono weight-semibold text-primary">01</span>
+        <span class="weight-medium text-primary">初始化页 1440</span>
+        <span class="tag">PRD F01 / S1</span>
+      </div>
+      <div class="row gap-3">
+        <span class="mono">1440 × 900</span>
+        <a href="../index.html">返回设计总览</a>
+      </div>
+    </div>
+    <div class="artboard">
+      
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/><path d="M8 10v4"/><path d="M12 10v2"/><path d="M16 10v6"/></svg></span>
+          <span class="brand-name">ProjectHub 局域网版</span>
+          <span class="brand-tag">首次部署初始化</span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="conn-status"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg><span>内网本地部署 · 数据不出局域网</span></div>
+      </div>
+    </header>
+    <main class="auth-canvas">
+      <section class="auth-card" aria-labelledby="init-heading">
+        <div class="col gap-1">
+          <h1 id="init-heading" class="page-title">初始化团队工作区</h1>
+          <p class="text-13 text-secondary">创建唯一团队空间与首个管理员账号。提交后自动创建“公司项目 / 日常工作 / 其他项目”默认分组，不自动生成示例项目。</p>
+        </div>
+
+        <div class="col gap-3">
+          <div class="form-field">
+            <div class="form-label-row">
+              <label class="form-label" for="init-team">团队名称<span class="form-req">*</span></label>
+              <span class="text-12 text-muted mono">8 / 30</span>
+            </div>
+            <input id="init-team" class="input" type="text" value="研发效能与平台组" aria-describedby="init-team-hint" />
+            <div id="init-team-hint" class="field-hint"><span>显示在全员顶栏，1–30 字符</span></div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-field">
+              <label class="form-label" for="init-user">管理员用户名<span class="form-req">*</span></label>
+              <input id="init-user" class="input mono" type="text" value="zhangsan" aria-describedby="init-user-hint" />
+              <div id="init-user-hint" class="field-hint"><span>3–32 位，创建后不可改</span></div>
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="init-display">显示名<span class="form-req">*</span></label>
+              <input id="init-display" class="input" type="text" value="张三" aria-describedby="init-display-hint" />
+              <div id="init-display-hint" class="field-hint"><span>1–20 字符，界面显示姓名</span></div>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-field">
+              <label class="form-label" for="init-pwd">密码<span class="form-req">*</span></label>
+              <input id="init-pwd" class="input mono" type="password" value="••••••••••••" aria-describedby="init-pwd-hint" />
+              <div id="init-pwd-hint" class="field-hint"><span>8–64 字符，不能与用户名相同</span></div>
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="init-pwd2">确认密码<span class="form-req">*</span></label>
+              <input id="init-pwd2" class="input mono" type="password" value="••••••••••••" />
+            </div>
+          </div>
+        </div>
+
+        <div class="row-between border-top-subtle">
+          <span class="text-12 text-muted">带 * 为必填项</span>
+          <button type="button" class="btn btn--primary">完成初始化并进入总览</button>
+        </div>
+      </section>
+    </main>
+    </div>
+  </div>
+  <script src="../ui-preview.js"></script>
+</body>
+</html>

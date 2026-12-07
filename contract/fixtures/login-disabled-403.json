@@ -1,0 +1,26 @@
+{
+  "name": "login-disabled-403",
+  "given": "admin-disabled",
+  "request": {
+    "method": "POST",
+    "path": "/api/auth/login",
+    "headers": {
+      "Origin": "http://example.com"
+    },
+    "body": {
+      "username": "admin",
+      "password": "$TEST_PASSWORD"
+    }
+  },
+  "response": {
+    "status": 403,
+    "body": {
+      "error": {
+        "code": "ACCOUNT_DISABLED",
+        "message": "账号已停用，请联系管理员",
+        "traceId": "ignored"
+      }
+    }
+  },
+  "ignore": ["error.traceId"]
+}

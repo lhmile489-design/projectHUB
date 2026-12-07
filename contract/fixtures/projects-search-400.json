@@ -1,0 +1,29 @@
+{
+  "name": "projects-search-400",
+  "given": "m4-sample",
+  "now": "2026-12-04T09:00:00+08:00",
+  "request": {
+    "method": "GET",
+    "path": "/api/projects/search?q="
+  },
+  "response": {
+    "status": 400,
+    "body": {
+      "error": {
+        "code": "VALIDATION_FAILED",
+        "message": "请检查输入",
+        "details": {
+          "fields": [
+            {
+              "path": "q",
+              "rule": "length",
+              "message": "关键字需为 1–100 个字符"
+            }
+          ]
+        },
+        "traceId": "ignored"
+      }
+    }
+  },
+  "ignore": ["error.traceId"]
+}

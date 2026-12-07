@@ -1,0 +1,10 @@
+{
+  "name": "trash-purge-204",
+  "given": "admin-project-trashed",
+  "request": {
+    "method": "DELETE",
+    "path": "/api/trash/1",
+    "headers": { "Origin": "http://example.com" }
+  },
+  "response": { "status": 204, "body": null }
+}

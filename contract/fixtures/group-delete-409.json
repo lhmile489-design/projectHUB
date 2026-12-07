@@ -1,0 +1,21 @@
+{
+  "name": "group-delete-409",
+  "given": "admin-project",
+  "request": {
+    "method": "DELETE",
+    "path": "/api/groups/1",
+    "headers": { "Origin": "http://example.com" }
+  },
+  "response": {
+    "status": 409,
+    "body": {
+      "error": {
+        "code": "RULE_VIOLATION",
+        "message": "操作违反分组规则",
+        "details": { "rule": "group_has_projects", "projectCount": 1 },
+        "traceId": "ignored"
+      }
+    }
+  },
+  "ignore": ["error.traceId"]
+}

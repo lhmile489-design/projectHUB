@@ -1,0 +1,36 @@
+{
+  "name": "me-display-409",
+  "given": "admin-session",
+  "request": {
+    "method": "PATCH",
+    "path": "/api/me",
+    "headers": {
+      "Origin": "http://example.com"
+    },
+    "body": {
+      "baseVersion": 99,
+      "displayName": "过期版本"
+    }
+  },
+  "response": {
+    "status": 409,
+    "body": {
+      "error": {
+        "code": "VERSION_CONFLICT",
+        "message": "显示名已被他人修改",
+        "details": {
+          "latest": {
+            "id": 1,
+            "username": "admin",
+            "displayName": "管理员",
+            "role": "admin",
+            "mustChangePassword": false,
+            "version": 1
+          }
+        },
+        "traceId": "ignored"
+      }
+    }
+  },
+  "ignore": ["error.traceId"]
+}

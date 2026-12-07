@@ -1,0 +1,21 @@
+{
+  "name": "origin-rejected-403",
+  "request": {
+    "method": "POST",
+    "path": "/api/health",
+    "headers": {
+      "Origin": "http://evil.example"
+    }
+  },
+  "response": {
+    "status": 403,
+    "body": {
+      "error": {
+        "code": "ORIGIN_REJECTED",
+        "message": "跨站请求被拒绝",
+        "traceId": "ignored"
+      }
+    }
+  },
+  "ignore": ["error.traceId"]
+}

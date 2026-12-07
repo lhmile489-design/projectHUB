@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>18 P1 低保真线框图合集（5 视图） - ProjectHub 局域网版设计稿</title>
+  <link rel="stylesheet" href="../tokens.css" />
+  <link rel="stylesheet" href="../design-system.css" />
+</head>
+<body>
+  <div class="screen-stage">
+    <div class="artboard-caption">
+      <div class="row gap-2">
+        <span class="mono weight-semibold text-primary">18</span>
+        <span class="weight-medium text-primary">P1 低保真线框图合集（5 视图）</span>
+        <span class="tag">PRD F16–F20</span>
+      </div>
+      <div class="row gap-3">
+        <span class="mono">1440 × Auto（画板汇总页）</span>
+        <a href="../index.html">返回设计总览</a>
+      </div>
+    </div>
+    <div class="artboard artboard--sheet">
+      
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg></span>
+          <span class="brand-name">P1 迭代低保真线框图合集</span>
+          <span class="brand-tag">低保真 · 验证结构与布局口径</span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span class="text-12 text-muted">依据要求采用单色线框表达，覆盖：状态看板 / 周一月历 / 今天锚点甘特时间线 / 总览四图表 / 汇报草稿导出弹窗</span>
+      </div>
+    </header>
+
+    <main class="sheet-container">
+      <!-- 18A: Status Kanban (5 Columns) -->
+      <section class="wireframe-board" aria-labelledby="wf-status-h">
+        <div class="row-between">
+          <div class="row gap-2">
+            <span class="mono weight-semibold">18A</span>
+            <h2 id="wf-status-h" class="text-16 weight-semibold">项目 · 状态看板（PRD F16 · 低保真线框）</h2>
+          </div>
+          <span class="tag">固定 5 状态列 · 列内按风险排序 · 本期不支持拖拽改状态</span>
+        </div>
+        <div class="status-kanban-grid">
+          <div class="wf-box col gap-2">
+            <div class="row-between"><span class="weight-semibold">进行中</span><span class="mono text-12">8</span></div>
+            <div class="card p-3 col gap-1"><span class="text-12 weight-medium">订单结算服务重构</span><span class="text-12 text-muted mono">[已逾期] 55% · 12-02</span></div>
+            <div class="card p-3 col gap-1"><span class="text-12 weight-medium">移动端首屏性能优化</span><span class="text-12 text-muted mono">[紧急] 70% · 12-06</span></div>
+            <div class="card p-3 col gap-1"><span class="text-12 weight-medium">灰度发布平台上线</span><span class="text-12 text-muted mono">[进度风险] 10% · 12-31</span></div>
+            <div class="wf-hatched p-3 text-12 text-muted">其余 5 张进行中项目卡…</div>
+          </div>
+          <div class="wf-box col gap-2">
+            <div class="row-between"><span class="weight-semibold">待启动</span><span class="mono text-12">1</span></div>
+            <div class="card p-3 col gap-1"><span class="text-12 weight-medium">Q4 技术季度汇报</span><span class="text-12 text-muted mono">[未排期] 0% · 张三</span></div>
+          </div>
+          <div class="wf-box col gap-2">
+            <div class="row-between"><span class="weight-semibold">阻塞</span><span class="mono text-12">1</span></div>
+            <div class="card p-3 col gap-1"><span class="text-12 weight-medium">数据中台订单域接入</span><span class="text-12 text-muted mono">[阻塞] 30% · 李四</span></div>
+          </div>
+          <div class="wf-box col gap-2">
+            <div class="row-between"><span class="weight-semibold">暂停</span><span class="mono text-12">1</span></div>
+            <div class="card p-3 col gap-1"><span class="text-12 weight-medium">依赖升级与技术债清理</span><span class="text-12 text-muted mono">[正常] 20% · 王五</span></div>
+          </div>
+          <div class="wf-box col gap-2">
+            <div class="row-between"><span class="weight-semibold">已完成</span><span class="mono text-12">1</span></div>
+            <div class="card p-3 col gap-1"><span class="text-12 weight-medium">技术笔记与博客整理</span><span class="text-12 text-muted mono">[已完成] 100% · 张三</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 18B: Calendar (Monday-first Month Grid) -->
+      <section class="wireframe-board" aria-labelledby="wf-cal-h">
+        <div class="row-between">
+          <div class="row gap-2">
+            <span class="mono weight-semibold">18B</span>
+            <h2 id="wf-cal-h" class="text-16 weight-semibold">日历视图（PRD F17 / R08 · 严格周一开头月历）</h2>
+          </div>
+          <div class="row gap-2">
+            <button type="button" class="btn btn--secondary btn--sm">← 上月</button>
+            <span class="mono weight-semibold">2026 年 12 月</span>
+            <button type="button" class="btn btn--secondary btn--sm">下月 →</button>
+            <button type="button" class="btn btn--secondary btn--sm">回到今天 (12-04)</button>
+          </div>
+        </div>
+        <div class="overview-columns">
+          <div class="cal-grid" role="grid" aria-label="2026年12月周一开头月历">
+            <div class="cal-cell cal-cell--head">周一</div>
+            <div class="cal-cell cal-cell--head">周二</div>
+            <div class="cal-cell cal-cell--head">周三</div>
+            <div class="cal-cell cal-cell--head">周四</div>
+            <div class="cal-cell cal-cell--head">周五</div>
+            <div class="cal-cell cal-cell--head">周六</div>
+            <div class="cal-cell cal-cell--head">周日</div>
+
+            <div class="cal-cell cal-cell--muted"><span class="mono text-12">11-30</span><span class="tag">项目DDL: 技术笔记</span></div>
+            <div class="cal-cell"><span class="mono text-12">12-01</span><span class="tag">任务×2 (已逾期)</span></div>
+            <div class="cal-cell"><span class="mono text-12">12-02</span><span class="badge badge--danger">DDL: 订单结算重构</span></div>
+            <div class="cal-cell"><span class="mono text-12">12-03</span><span class="tag">任务: 结算告警规则</span></div>
+            <div class="cal-cell cal-cell--today"><span class="mono text-12 weight-semibold">12-04 今天</span><span class="tag">任务×2 今天到期</span></div>
+            <div class="cal-cell"><span class="mono text-12">12-05</span><span class="tag">任务: 灰度切流10%</span></div>
+            <div class="cal-cell"><span class="mono text-12">12-06</span><span class="badge badge--danger">DDL: 首屏性能优化</span></div>
+
+            <div class="cal-cell"><span class="mono text-12">12-07</span></div>
+            <div class="cal-cell"><span class="mono text-12">12-08</span></div>
+            <div class="cal-cell"><span class="mono text-12">12-09</span><span class="tag">任务: 分享试讲</span></div>
+            <div class="cal-cell"><span class="mono text-12">12-10</span><span class="badge badge--warn">DDL: 线上问题分享</span></div>
+            <div class="cal-cell"><span class="mono text-12">12-11</span></div>
+            <div class="cal-cell"><span class="mono text-12">12-12</span><span class="tag">任务: 工号白名单</span></div>
+            <div class="cal-cell"><span class="mono text-12">12-13</span></div>
+          </div>
+
+          <aside class="wf-box col gap-2" aria-label="选中日期事项面板">
+            <span class="weight-semibold mono">选中日：2026-12-04 周五（今天）</span>
+            <p class="text-12 text-muted">点击任意日期格子，右侧列出当天截止的项目与未完成任务：</p>
+            <div class="card p-3 col gap-1">
+              <span class="text-12 weight-semibold">[任务] 压测首屏接口并行化后的网关连接池水位</span>
+              <span class="text-12 text-muted">移动端首屏性能优化 · 李四 · 高优</span>
+            </div>
+            <div class="card p-3 col gap-1">
+              <span class="text-12 weight-semibold">[任务] 推动数仓团队开通 Kafka 生产消费组权限</span>
+              <span class="text-12 text-muted">数据中台订单域接入 · 赵敏 · 高优</span>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- 18C: Timeline / Gantt anchored at Today -->
+      <section class="wireframe-board" aria-labelledby="wf-gantt-h">
+        <div class="row-between">
+          <div class="row gap-2">
+            <span class="mono weight-semibold">18C</span>
+            <h2 id="wf-gantt-h" class="text-16 weight-semibold">时间线视图（PRD F18 · 以“今天”为锚点，前 4 周至后 20 周）</h2>
+          </div>
+          <div class="row gap-2">
+            <button type="button" class="btn btn--secondary btn--sm">← 前移 4 周</button>
+            <button type="button" class="btn btn--secondary btn--sm">定位今天 (12-04)</button>
+            <button type="button" class="btn btn--secondary btn--sm">后移 4 周 →</button>
+          </div>
+        </div>
+        <div class="card p-3 col">
+          <div class="gantt-row text-12 text-muted weight-semibold">
+            <span>项目名称（未排期项目收在底部折叠区）</span>
+            <div class="row-between mono px-4">
+              <span>W45 (11-06)</span>
+              <span class="text-accent">▼ 今天 12-04 (锚点 20%)</span>
+              <span>2027-01</span>
+              <span>2027-02</span>
+              <span>W17 (04-23)</span>
+            </div>
+          </div>
+          <div class="gantt-row">
+            <span class="text-13 truncate">订单结算服务重构 (11-04 — 12-02)</span>
+            <div class="gantt-track"><span class="gantt-today-line"></span><div class="gantt-bar gantt-bar--offset-1"></div><span class="mono text-12 px-4">55% [已逾期]</span></div>
+          </div>
+          <div class="gantt-row">
+            <span class="text-13 truncate">数据中台订单域接入 (11-15 — 12-20)</span>
+            <div class="gantt-track"><span class="gantt-today-line"></span><div class="gantt-bar gantt-bar--offset-2"></div><span class="mono text-12 px-4">30% [阻塞]</span></div>
+          </div>
+          <div class="gantt-row">
+            <span class="text-13 truncate">灰度发布平台上线 (11-01 — 12-31)</span>
+            <div class="gantt-track"><span class="gantt-today-line"></span><div class="gantt-bar gantt-bar--offset-3"></div><span class="mono text-12 px-4">10% [进度风险]</span></div>
+          </div>
+          <div class="gantt-row">
+            <span class="text-13 truncate">线上告警值班与故障复盘 (10-01 — 01-15)</span>
+            <div class="gantt-track"><span class="gantt-today-line"></span><div class="gantt-bar gantt-bar--offset-5"></div><span class="mono text-12 px-4">← 起点在窗口左侧外（条端显示左箭头，不挤走今天线）</span></div>
+          </div>
+          <div class="gantt-row">
+            <span class="text-13 truncate">自研服务监控小工具 (11-18 — 02-28)</span>
+            <div class="gantt-track"><span class="gantt-today-line"></span><div class="gantt-bar gantt-bar--offset-6"></div><span class="mono text-12 px-4">35% [正常]</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 18D: Overview 4 Charts + 18E: Report Export Modal -->
+      <div class="sheet-grid-2">
+        <section class="wireframe-board" aria-labelledby="wf-charts-h">
+          <div class="row gap-2">
+            <span class="mono weight-semibold">18D</span>
+            <h2 id="wf-charts-h" class="text-16 weight-semibold">总览统计图表区（PRD F19 · 4 图表线框）</h2>
+          </div>
+          <div class="sheet-grid-2">
+            <div class="wf-box col gap-2">
+              <span class="text-13 weight-semibold">1. 风险分布</span>
+              <span class="mono text-12 text-muted">已逾期 1 / 阻塞 1 / 紧急 1 / 进度风险 1 / 临近 1 / 未排期 2 / 正常 4 / 已完成 1</span>
+              <div class="progress-track"><div class="progress-fill progress-fill--neutral w-pct-60"></div></div>
+            </div>
+            <div class="wf-box col gap-2">
+              <span class="text-13 weight-semibold">2. 分组负载</span>
+              <span class="mono text-12 text-muted">公司项目(5) · 日常工作(4) · 其他项目(3)</span>
+              <div class="progress-track"><div class="progress-fill progress-fill--neutral w-pct-75"></div></div>
+            </div>
+            <div class="wf-box col gap-2">
+              <span class="text-13 weight-semibold">3. 进度分布（固定 6 桶）</span>
+              <span class="mono text-12 text-muted">0%(1) | 1-25%(1) | 26-50%(5) | 51-75%(4) | 76-99%(0) | 100%(1)</span>
+              <div class="progress-track"><div class="progress-fill progress-fill--neutral w-pct-45"></div></div>
+            </div>
+            <div class="wf-box col gap-2">
+              <span class="text-13 weight-semibold">4. 负责人负载（含未指定）</span>
+              <span class="mono text-12 text-muted">张三(3) · 王五(3) · 李四(2) · 赵敏(2) · 陈晨(2) · 未指定(0)</span>
+              <div class="progress-track"><div class="progress-fill progress-fill--neutral w-pct-50"></div></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="wireframe-board" aria-labelledby="wf-report-h">
+          <div class="row gap-2">
+            <span class="mono weight-semibold">18E</span>
+            <h2 id="wf-report-h" class="text-16 weight-semibold">汇报草稿导出弹窗（PRD F20 · Markdown 模板）</h2>
+          </div>
+          <div class="modal auth-card--fluid">
+            <header class="modal-header">
+              <h3 class="modal-title">导出汇报草稿（Markdown）</h3>
+              <button type="button" class="btn btn--ghost btn--icon-sm" aria-label="关闭"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+            </header>
+            <div class="modal-body">
+              <div class="row gap-2">
+                <select class="select" aria-label="模板类型"><option>周报草稿</option><option>项目状态汇报</option><option>风险清单</option></select>
+                <select class="select" aria-label="数据范围"><option>全部项目 (12)</option><option>当前筛选结果</option><option>单个项目</option></select>
+              </div>
+              <textarea class="textarea mono text-12" rows="5" readonly># 研发效能与平台组 项目周报（2026-12-04）
+- 进行中 8 项，需关注 5 项（已逾期 1、阻塞 1、紧急 1）
+## 需重点推动
+1. [已逾期] 订单结算服务重构（55%，已超期 2 天，负责人：张三）
+2. [阻塞] 数据中台订单域接入（30%，等待 Kafka ACL，负责人：李四）</textarea>
+            </div>
+            <footer class="modal-footer">
+              <button type="button" class="btn btn--secondary btn--sm"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><span>复制 Markdown</span></button>
+              <button type="button" class="btn btn--primary btn--sm"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg><span>下载 .md 文件</span></button>
+            </footer>
+          </div>
+        </section>
+      </div>
+    </main>
+    </div>
+  </div>
+  <script src="../ui-preview.js"></script>
+</body>
+</html>

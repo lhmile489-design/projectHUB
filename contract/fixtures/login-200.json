@@ -1,0 +1,32 @@
+{
+  "name": "login-200",
+  "given": "initialized",
+  "request": {
+    "method": "POST",
+    "path": "/api/auth/login",
+    "headers": {
+      "Origin": "http://example.com"
+    },
+    "body": {
+      "username": "admin",
+      "password": "$TEST_PASSWORD"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Set-Cookie": "ph_sid=<token>; Path=/; Max-Age=604800; HttpOnly; SameSite=Lax"
+    },
+    "body": {
+      "user": {
+        "id": 1,
+        "username": "admin",
+        "displayName": "管理员",
+        "role": "admin",
+        "mustChangePassword": false,
+        "version": 1
+      }
+    }
+  },
+  "ignore": ["headers.set-cookie.token"]
+}

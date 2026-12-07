@@ -1,0 +1,29 @@
+{
+  "name": "login-locked-403",
+  "given": "admin-locked",
+  "request": {
+    "method": "POST",
+    "path": "/api/auth/login",
+    "headers": {
+      "Origin": "http://example.com"
+    },
+    "body": {
+      "username": "admin",
+      "password": "$TEST_PASSWORD"
+    }
+  },
+  "response": {
+    "status": 403,
+    "body": {
+      "error": {
+        "code": "ACCOUNT_LOCKED",
+        "message": "账号已锁定",
+        "details": {
+          "retryAfterSeconds": 600
+        },
+        "traceId": "ignored"
+      }
+    }
+  },
+  "ignore": ["error.traceId"]
+}

@@ -1,0 +1,10 @@
+{
+  "name": "project-trash-204",
+  "given": "admin-project",
+  "request": {
+    "method": "POST",
+    "path": "/api/projects/1/trash",
+    "headers": { "Origin": "http://example.com" }
+  },
+  "response": { "status": 204, "body": null }
+}

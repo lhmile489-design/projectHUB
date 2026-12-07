@@ -1,0 +1,32 @@
+{
+  "name": "setup-replay-200",
+  "given": "initialized",
+  "request": {
+    "method": "POST",
+    "path": "/api/setup",
+    "headers": {
+      "Origin": "http://example.com"
+    },
+    "body": {
+      "requestId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      "teamName": "测试团队",
+      "username": "admin",
+      "displayName": "管理员",
+      "password": "$TEST_PASSWORD"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "user": {
+        "id": 1,
+        "username": "admin",
+        "displayName": "管理员",
+        "role": "admin",
+        "mustChangePassword": false,
+        "version": 1
+      },
+      "replayed": true
+    }
+  }
+}

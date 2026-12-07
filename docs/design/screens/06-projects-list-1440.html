@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>06 项目·列表 1440 - ProjectHub 局域网版设计稿</title>
+  <link rel="stylesheet" href="../tokens.css" />
+  <link rel="stylesheet" href="../design-system.css" />
+</head>
+<body>
+  <div class="screen-stage">
+    <div class="artboard-caption">
+      <div class="row gap-2">
+        <span class="mono weight-semibold text-primary">06</span>
+        <span class="weight-medium text-primary">项目·列表 1440</span>
+        <span class="tag">PRD F11 / DESIGN 3.5</span>
+      </div>
+      <div class="row gap-3">
+        <span class="mono">1440 × 900</span>
+        <a href="../index.html">返回设计总览</a>
+      </div>
+    </div>
+    <div class="artboard">
+      
+    
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand ">
+          <span class="brand-mark" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/><path d="M8 10v4"/><path d="M12 10v2"/><path d="M16 10v6"/></svg></span>
+          <span class="brand-name">研发效能与平台组</span>
+          <span class="brand-tag">局域网</span>
+        </div>
+        <label class="search-box" aria-label="全局搜索项目或任务">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="search" placeholder="搜索项目或任务" />
+          <kbd class="kbd">/</kbd>
+        </label>
+      </div>
+      <div class="topbar-right">
+        <button type="button" class="btn btn--primary " >
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+          <span>新建项目</span>
+        </button>
+        <div class="conn-status " role="status">
+          <span class="conn-dot " aria-hidden="true"></span>
+          <span>已连接</span>
+        </div>
+        <button type="button" class="user-trigger" aria-label="当前用户菜单：李四">
+          <span class="avatar avatar--2" title="李四">李</span>
+          <span class="text-13 weight-medium">李四</span>
+          
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+      </div>
+    </header>
+    
+    <div class="app-body">
+      
+      <aside class="sidebar" aria-label="主导航">
+        <nav class="nav-group" aria-label="一级导航">
+          <a class="nav-item " href="04-overview-1440.html">
+            <span class="nav-item-left"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg><span>总览</span></span>
+            <span class="nav-danger-pill" title="5 个需关注项目">5</span>
+          </a>
+          <a class="nav-item is-active" href="05-projects-kanban-1440.html">
+            <span class="nav-item-left"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/><path d="M8 10v4"/><path d="M12 10v2"/><path d="M16 10v6"/></svg><span>项目</span></span>
+            <span class="nav-count">12</span>
+          </a>
+        </nav>
+
+        <div class="nav-group" aria-label="项目分组">
+          <div class="nav-section-title"><span>分组</span><span>需关注 / 总数</span></div>
+          <a class="nav-item nav-item--sub " href="05-projects-kanban-1440.html">
+            <span class="nav-item-left"><span class="group-dot group-dot--1"></span><span class="truncate">公司项目</span></span>
+            <span class="nav-item-right"><span class="nav-danger-pill">4</span><span class="nav-count">5</span></span>
+          </a>
+          <a class="nav-item nav-item--sub " href="05-projects-kanban-1440.html">
+            <span class="nav-item-left"><span class="group-dot group-dot--2"></span><span class="truncate">日常工作</span></span>
+            <span class="nav-item-right"><span class="nav-danger-pill">1</span><span class="nav-count">4</span></span>
+          </a>
+          <a class="nav-item nav-item--sub " href="05-projects-kanban-1440.html">
+            <span class="nav-item-left"><span class="group-dot group-dot--3"></span><span class="truncate">其他项目</span></span>
+            <span class="nav-item-right"><span class="nav-count">3</span></span>
+          </a>
+        </div>
+
+        <div class="nav-group" aria-label="快捷视图">
+          <div class="nav-section-title"><span>快捷视图</span></div>
+          <a class="nav-item nav-item--sub " href="05-projects-kanban-1440.html">
+            <span class="nav-item-left"><span>需关注</span></span>
+            <span class="nav-danger-pill">5</span>
+          </a>
+          <a class="nav-item nav-item--sub " href="05-projects-kanban-1440.html">
+            <span class="nav-item-left"><span>已逾期</span></span>
+            <span class="nav-danger-pill">1</span>
+          </a>
+          <a class="nav-item nav-item--sub" href="05-projects-kanban-1440.html">
+            <span class="nav-item-left"><span>本周到期</span></span>
+            <span class="nav-count">1</span>
+          </a>
+          <a class="nav-item nav-item--sub" href="05-projects-kanban-1440.html">
+            <span class="nav-item-left"><span>有未完成任务</span></span>
+            <span class="nav-count">11</span>
+          </a>
+          <a class="nav-item nav-item--sub" href="05-projects-kanban-1440.html">
+            <span class="nav-item-left"><span>我负责的</span></span>
+            <span class="nav-count">2</span>
+          </a>
+          <a class="nav-item nav-item--sub" href="05-projects-kanban-1440.html">
+            <span class="nav-item-left"><span>我参与的</span></span>
+            <span class="nav-count">6</span>
+          </a>
+          <a class="nav-item nav-item--sub" href="05-projects-kanban-1440.html">
+            <span class="nav-item-left"><span>已完成</span></span>
+            <span class="nav-count">1</span>
+          </a>
+        </div>
+
+        <nav class="nav-group" aria-label="个人与系统导航">
+          <a class="nav-item " href="11-my-tasks-1440.html">
+            <span class="nav-item-left"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="m9 12 2 2 4-4"/></svg><span>我的任务</span></span>
+            <span class="nav-count">7</span>
+          </a>
+          <a class="nav-item " href="12-trash-1440.html">
+            <span class="nav-item-left"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg><span>回收站</span></span>
+            <span class="nav-count">3</span>
+          </a>
+          <a class="nav-item " href="16-settings-profile-1440.html">
+            <span class="nav-item-left"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg><span>设置</span></span>
+          </a>
+        </nav>
+      </aside>
+      <main class="app-main">
+        
+    
+    <div class="page-header">
+      <div class="page-title-group">
+        <h1 class="page-title">项目</h1>
+        <span class="page-subtitle">共 <span class="mono">12</span> 个项目 · 默认按时间风险排序</span>
+      </div>
+      <div class="segmented" role="tablist" aria-label="视图切换">
+        <a role="tab" aria-selected="false" class="segmented-item " href="05-projects-kanban-1440.html">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/><path d="M8 10v4"/><path d="M12 10v2"/><path d="M16 10v6"/></svg><span>分组看板</span>
+        </a>
+        <a role="tab" aria-selected="true" class="segmented-item is-active" href="06-projects-list-1440.html">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><line x1="3" x2="3.01" y1="6" y2="6"/><line x1="3" x2="3.01" y1="12" y2="12"/><line x1="3" x2="3.01" y1="18" y2="18"/></svg><span>列表</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="filter-bar" role="region" aria-label="筛选条件">
+      <div class="filter-controls">
+        <button type="button" class="btn btn--secondary btn--sm" aria-label="按分组筛选">
+          <span>分组：全部 (12)</span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <button type="button" class="filter-pill is-active">全部 <span class="mono">12</span></button>
+        <button type="button" class="filter-pill">需关注 <span class="mono text-danger">5</span></button>
+        <button type="button" class="filter-pill">已逾期 <span class="mono text-danger">1</span></button>
+        <button type="button" class="filter-pill">本周到期 <span class="mono">1</span></button>
+        <button type="button" class="filter-pill">我负责的 <span class="mono">2</span></button>
+        <button type="button" class="filter-pill">我参与的 <span class="mono">6</span></button>
+      </div>
+      <label class="search-box" aria-label="按关键字筛选当前项目列表">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="search" placeholder="筛选名称、负责人、标签、进展…" />
+      </label>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table data-table--projects" aria-label="项目列表">
+        <thead>
+          <tr>
+            <th><button type="button" class="sort-btn"><span>项目</span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 16-4 4-4-4"/><path d="M17 20V4"/><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/></svg></button></th>
+            <th>分组</th>
+            <th>状态</th>
+            <th>负责人</th>
+            <th><button type="button" class="sort-btn"><span>进度</span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 16-4 4-4-4"/><path d="M17 20V4"/><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/></svg></button></th>
+            <th><button type="button" class="sort-btn"><span>截止</span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 16-4 4-4-4"/><path d="M17 20V4"/><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/></svg></button></th>
+            <th>剩余</th>
+            <th><button type="button" class="sort-btn is-sorted"><span>风险</span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg></button></th>
+            <th class="col-num">未完成任务</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+      <tr class="">
+        <td>
+          <div class="row gap-2 min-w-0">
+            <span class="group-dot group-dot--1" aria-hidden="true"></span>
+            <span class="weight-medium truncate" title="订单结算服务重构">订单结算服务重构</span>
+            
+          </div>
+        </td>
+        <td><span class="text-secondary">公司项目</span></td>
+        <td><span class="badge badge--info">进行中</span></td>
+        <td><span class="user-chip"><span class="avatar avatar--1" title="张三">张</span><span class="truncate">张三</span></span></td>
+        <td class="col-progress">
+          <div class="progress-row">
+            <div class="progress-track">
+              <div class="progress-fill progress-fill--danger w-pct-55"></div>
+            </div>
+            <span class="progress-num">55%</span>
+          </div>
+        </td>
+        <td class="mono">12-02 周三</td>
+        <td class="mono text-danger weight-medium">已逾期 2 天</td>
+        <td><span class="badge badge--danger"><span class="risk-dot-solid" aria-hidden="true"></span><span>已逾期</span></span></td>
+        <td class="col-num">3</td>
+      </tr>
+      <tr class="">
+        <td>
+          <div class="row gap-2 min-w-0">
+            <span class="group-dot group-dot--1" aria-hidden="true"></span>
+            <span class="weight-medium truncate" title="数据中台订单域接入">数据中台订单域接入</span>
+            
+          </div>
+        </td>
+        <td><span class="text-secondary">公司项目</span></td>
+        <td><span class="badge badge--danger">阻塞</span></td>
+        <td><span class="user-chip"><span class="avatar avatar--2" title="李四">李</span><span class="truncate">李四</span></span></td>
+        <td class="col-progress">
+          <div class="progress-row">
+            <div class="progress-track">
+              <div class="progress-fill progress-fill--danger w-pct-30"></div>
+            </div>
+            <span class="progress-num">30%</span>
+          </div>
+        </td>
+        <td class="mono">12-20 周日</td>
+        <td class="mono text-secondary">还剩 16 天</td>
+        <td><span class="badge badge--danger"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></svg><span>阻塞</span></span></td>
+        <td class="col-num">3</td>
+      </tr>
+      <tr class="is-just-updated">
+        <td>
+          <div class="row gap-2 min-w-0">
+            <span class="group-dot group-dot--1" aria-hidden="true"></span>
+            <span class="weight-medium truncate" title="移动端首屏性能优化">移动端首屏性能优化</span>
+            <span class="design-note">王五 刚刚更新 · 1.2s 淡出</span>
+          </div>
+        </td>
+        <td><span class="text-secondary">公司项目</span></td>
+        <td><span class="badge badge--info">进行中</span></td>
+        <td><span class="user-chip"><span class="avatar avatar--3" title="王五">王</span><span class="truncate">王五</span></span></td>
+        <td class="col-progress">
+          <div class="progress-row">
+            <div class="progress-track">
+              <div class="progress-fill progress-fill--danger w-pct-70"></div>
+            </div>
+            <span class="progress-num">70%</span>
+          </div>
+        </td>
+        <td class="mono">12-06 周日</td>
+        <td class="mono text-danger weight-medium">只剩 2 天</td>
+        <td><span class="badge badge--danger"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6v6l4 2"/><path d="M16 21.16a10 10 0 1 1 5-8.66"/><path d="M20 15v4"/><path d="M20 21h.01"/></svg><span>紧急</span></span></td>
+        <td class="col-num">2</td>
+      </tr>
+      <tr class="">
+        <td>
+          <div class="row gap-2 min-w-0">
+            <span class="group-dot group-dot--1" aria-hidden="true"></span>
+            <span class="weight-medium truncate" title="灰度发布平台上线">灰度发布平台上线</span>
+            
+          </div>
+        </td>
+        <td><span class="text-secondary">公司项目</span></td>
+        <td><span class="badge badge--info">进行中</span></td>
+        <td><span class="user-chip"><span class="avatar avatar--4" title="赵敏">赵</span><span class="truncate">赵敏</span></span></td>
+        <td class="col-progress">
+          <div class="progress-row">
+            <div class="progress-track">
+              <div class="progress-fill progress-fill--warn w-pct-10"></div>
+            </div>
+            <span class="progress-num">10%</span>
+          </div>
+        </td>
+        <td class="mono">12-31 周四</td>
+        <td class="mono text-secondary">还剩 27 天</td>
+        <td><span class="badge badge--warn"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 17 13.5 8.5 8.5 13.5 2 7"/><polyline points="16 17 22 17 22 11"/></svg><span>进度风险</span></span></td>
+        <td class="col-num">3</td>
+      </tr>
+      <tr class="">
+        <td>
+          <div class="row gap-2 min-w-0">
+            <span class="group-dot group-dot--2" aria-hidden="true"></span>
+            <span class="weight-medium truncate" title="内部分享《线上问题定位实战》准备">内部分享《线上问题定位实战》准备</span>
+            
+          </div>
+        </td>
+        <td><span class="text-secondary">日常工作</span></td>
+        <td><span class="badge badge--info">进行中</span></td>
+        <td><span class="user-chip"><span class="avatar avatar--5" title="陈晨">陈</span><span class="truncate">陈晨</span></span></td>
+        <td class="col-progress">
+          <div class="progress-row">
+            <div class="progress-track">
+              <div class="progress-fill progress-fill--warn w-pct-60"></div>
+            </div>
+            <span class="progress-num">60%</span>
+          </div>
+        </td>
+        <td class="mono">12-10 周四</td>
+        <td class="mono text-secondary">还剩 6 天</td>
+        <td><span class="badge badge--warn"><span class="risk-dot-hollow" aria-hidden="true"></span><span>临近</span></span></td>
+        <td class="col-num">2</td>
+      </tr>
+      <tr class="">
+        <td>
+          <div class="row gap-2 min-w-0">
+            <span class="group-dot group-dot--2" aria-hidden="true"></span>
+            <span class="weight-medium truncate" title="Q4 技术季度汇报">Q4 技术季度汇报</span>
+            
+          </div>
+        </td>
+        <td><span class="text-secondary">日常工作</span></td>
+        <td><span class="badge badge--neutral">待启动</span></td>
+        <td><span class="user-chip"><span class="avatar avatar--1" title="张三">张</span><span class="truncate">张三</span></span></td>
+        <td class="col-progress">
+          <div class="progress-row">
+            <div class="progress-track">
+              <div class="progress-fill progress-fill--neutral w-pct-0"></div>
+            </div>
+            <span class="progress-num">0%</span>
+          </div>
+        </td>
+        <td class="mono">—</td>
+        <td class="mono text-secondary">未排期</td>
+        <td><span class="badge badge--neutral"><span class="risk-dot-dashed" aria-hidden="true"></span><span>未排期</span></span></td>
+        <td class="col-num">1</td>
+      </tr>
+      <tr class="">
+        <td>
+          <div class="row gap-2 min-w-0">
+            <span class="group-dot group-dot--3" aria-hidden="true"></span>
+            <span class="weight-medium truncate" title="开源项目 issue 与 PR 维护">开源项目 issue 与 PR 维护</span>
+            
+          </div>
+        </td>
+        <td><span class="text-secondary">其他项目</span></td>
+        <td><span class="badge badge--info">进行中</span></td>
+        <td><span class="user-chip"><span class="avatar avatar--5" title="陈晨">陈</span><span class="truncate">陈晨</span></span></td>
+        <td class="col-progress">
+          <div class="progress-row">
+            <div class="progress-track">
+              <div class="progress-fill progress-fill--neutral w-pct-50"></div>
+            </div>
+            <span class="progress-num">50%</span>
+          </div>
+        </td>
+        <td class="mono">—</td>
+        <td class="mono text-secondary">未排期</td>
+        <td><span class="badge badge--neutral"><span class="risk-dot-dashed" aria-hidden="true"></span><span>未排期</span></span></td>
+        <td class="col-num">1</td>
+      </tr>
+      <tr class="">
+        <td>
+          <div class="row gap-2 min-w-0">
+            <span class="group-dot group-dot--2" aria-hidden="true"></span>
+            <span class="weight-medium truncate" title="线上告警值班与故障复盘">线上告警值班与故障复盘</span>
+            
+          </div>
+        </td>
+        <td><span class="text-secondary">日常工作</span></td>
+        <td><span class="badge badge--info">进行中</span></td>
+        <td><span class="user-chip"><span class="avatar avatar--2" title="李四">李</span><span class="truncate">李四</span></span></td>
+        <td class="col-progress">
+          <div class="progress-row">
+            <div class="progress-track">
+              <div class="progress-fill progress-fill--ok w-pct-40"></div>
+            </div>
+            <span class="progress-num">40%</span>
+          </div>
+        </td>
+        <td class="mono">2027-01-15 周五</td>
+        <td class="mono text-secondary">还剩 42 天</td>
+        <td><span class="badge badge--ok"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>正常</span></span></td>
+        <td class="col-num">1</td>
+      </tr>
+      <tr class="">
+        <td>
+          <div class="row gap-2 min-w-0">
+            <span class="group-dot group-dot--2" aria-hidden="true"></span>
+            <span class="weight-medium truncate" title="依赖升级与技术债清理">依赖升级与技术债清理</span>
+            
+          </div>
+        </td>
+        <td><span class="text-secondary">日常工作</span></td>
+        <td><span class="badge badge--warn">暂停</span></td>
+        <td><span class="user-chip"><span class="avatar avatar--3" title="王五">王</span><span class="truncate">王五</span></span></td>
+        <td class="col-progress">
+          <div class="progress-row">
+            <div class="progress-track">
+              <div class="progress-fill progress-fill--ok w-pct-20"></div>
+            </div>
+            <span class="progress-num">20%</span>
+          </div>
+        </td>
+        <td class="mono">2027-01-31 周日</td>
+        <td class="mono text-secondary">还剩 58 天</td>
+        <td><span class="badge badge--ok"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>正常</span></span></td>
+        <td class="col-num">1</td>
+      </tr>
+      <tr class="">
+        <td>
+          <div class="row gap-2 min-w-0">
+            <span class="group-dot group-dot--1" aria-hidden="true"></span>
+            <span class="weight-medium truncate" title="跨部门统一身份认证与单点登录改造及历史账号迁移（二期）">跨部门统一身份认证与单点登录改造及历史账号迁移（二期）</span>
+            
+          </div>
+        </td>
+        <td><span class="text-secondary">公司项目</span></td>
+        <td><span class="badge badge--info">进行中</span></td>
+        <td><span class="user-chip"><span class="avatar avatar--3" title="王五">王</span><span class="truncate">王五</span></span></td>
+        <td class="col-progress">
+          <div class="progress-row">
+            <div class="progress-track">
+              <div class="progress-fill progress-fill--ok w-pct-26"></div>
+            </div>
+            <span class="progress-num">26%</span>
+          </div>
+        </td>
+        <td class="mono">2027-02-15 周一</td>
+        <td class="mono text-secondary">还剩 73 天</td>
+        <td><span class="badge badge--ok"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>正常</span></span></td>
+        <td class="col-num">2</td>
+      </tr>
+      <tr class="">
+        <td>
+          <div class="row gap-2 min-w-0">
+            <span class="group-dot group-dot--3" aria-hidden="true"></span>
+            <span class="weight-medium truncate" title="自研服务监控小工具">自研服务监控小工具</span>
+            
+          </div>
+        </td>
+        <td><span class="text-secondary">其他项目</span></td>
+        <td><span class="badge badge--info">进行中</span></td>
+        <td><span class="user-chip"><span class="avatar avatar--4" title="赵敏">赵</span><span class="truncate">赵敏</span></span></td>
+        <td class="col-progress">
+          <div class="progress-row">
+            <div class="progress-track">
+              <div class="progress-fill progress-fill--ok w-pct-35"></div>
+            </div>
+            <span class="progress-num">35%</span>
+          </div>
+        </td>
+        <td class="mono">2027-02-28 周日</td>
+        <td class="mono text-secondary">还剩 86 天</td>
+        <td><span class="badge badge--ok"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>正常</span></span></td>
+        <td class="col-num">1</td>
+      </tr>
+      <tr class="">
+        <td>
+          <div class="row gap-2 min-w-0">
+            <span class="group-dot group-dot--3" aria-hidden="true"></span>
+            <span class="weight-medium truncate" title="技术笔记与博客整理">技术笔记与博客整理</span>
+            
+          </div>
+        </td>
+        <td><span class="text-secondary">其他项目</span></td>
+        <td><span class="badge badge--ok">已完成</span></td>
+        <td><span class="user-chip"><span class="avatar avatar--1" title="张三">张</span><span class="truncate">张三</span></span></td>
+        <td class="col-progress">
+          <div class="progress-row">
+            <div class="progress-track">
+              <div class="progress-fill progress-fill--neutral w-pct-100"></div>
+            </div>
+            <span class="progress-num">100%</span>
+          </div>
+        </td>
+        <td class="mono">11-30 周一</td>
+        <td class="mono text-secondary">已交付</td>
+        <td><span class="badge badge--neutral"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 7 17l-5-5"/><path d="m22 10-7.5 7.5L13 16"/></svg><span>已完成</span></span></td>
+        <td class="col-num">0</td>
+      </tr>
+        </tbody>
+      </table>
+    </div>
+      </main>
+      
+    </div>
+    </div>
+  </div>
+  <script src="../ui-preview.js"></script>
+</body>
+</html>

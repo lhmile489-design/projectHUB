@@ -1,0 +1,50 @@
+{
+  "name": "project-update-200",
+  "given": "admin-project",
+  "request": {
+    "method": "PATCH",
+    "path": "/api/projects/1",
+    "headers": { "Origin": "http://example.com" },
+    "body": { "baseVersion": 1, "name": "测试项目改", "progress": 20 }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "id": 1,
+      "name": "测试项目改",
+      "groupId": 1,
+      "status": "active",
+      "progress": 20,
+      "startDate": null,
+      "dueDate": null,
+      "owner": { "id": 1, "displayName": "管理员", "disabled": false },
+      "memberIds": [1],
+      "tags": [],
+      "openTaskCount": 0,
+      "risk": { "level": "unscheduled", "reason": "未设置截止日期", "daysLeft": null, "timeProgress": null },
+      "updatedAt": "ignored",
+      "version": 2,
+      "description": null,
+      "link": null,
+      "members": [
+        { "user": { "id": 1, "displayName": "管理员", "disabled": false }, "isOwner": true }
+      ],
+      "tasks": [],
+      "logs": { "items": [], "nextCursor": null },
+      "role": "admin",
+      "permissions": {
+        "editProject": true,
+        "manageMembers": true,
+        "trashProject": true,
+        "writeTasks": true,
+        "deleteAnyTask": true,
+        "addLogs": true,
+        "deleteAnyLog": true
+      },
+      "createdAt": "ignored",
+      "createdBy": { "id": 1, "displayName": "管理员", "disabled": false },
+      "updatedBy": { "id": 1, "displayName": "管理员", "disabled": false }
+    }
+  },
+  "ignore": ["updatedAt", "createdAt"]
+}

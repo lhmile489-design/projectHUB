@@ -1,0 +1,20 @@
+{
+  "name": "group-order-200",
+  "given": "admin-session",
+  "request": {
+    "method": "PUT",
+    "path": "/api/groups/order",
+    "headers": { "Origin": "http://example.com" },
+    "body": { "ids": [3, 1, 2] }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "items": [
+        { "id": 3, "name": "其他项目", "sortOrder": 1, "version": 2 },
+        { "id": 1, "name": "公司项目", "sortOrder": 2, "version": 2 },
+        { "id": 2, "name": "日常工作", "sortOrder": 3, "version": 2 }
+      ]
+    }
+  }
+}

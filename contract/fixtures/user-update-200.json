@@ -1,0 +1,24 @@
+{
+  "name": "user-update-200",
+  "given": "admin-and-member",
+  "request": {
+    "method": "PATCH",
+    "path": "/api/users/2",
+    "headers": { "Origin": "http://example.com" },
+    "body": { "baseVersion": 1, "displayName": "成员改" }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "id": 2,
+      "username": "member",
+      "displayName": "成员改",
+      "role": "member",
+      "disabled": false,
+      "disabledAt": null,
+      "createdAt": "ignored",
+      "version": 2
+    }
+  },
+  "ignore": ["createdAt"]
+}

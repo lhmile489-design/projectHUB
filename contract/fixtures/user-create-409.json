@@ -1,0 +1,28 @@
+{
+  "name": "user-create-409",
+  "given": "admin-session",
+  "request": {
+    "method": "POST",
+    "path": "/api/users",
+    "headers": { "Origin": "http://example.com" },
+    "body": {
+      "requestId": "33333333-3333-4333-8333-333333333333",
+      "username": "admin",
+      "displayName": "重复管理员",
+      "role": "member",
+      "initialPassword": "$TEST_PASSWORD"
+    }
+  },
+  "response": {
+    "status": 409,
+    "body": {
+      "error": {
+        "code": "NAME_TAKEN",
+        "message": "该用户名已被使用",
+        "details": { "field": "username" },
+        "traceId": "ignored"
+      }
+    }
+  },
+  "ignore": ["error.traceId"]
+}

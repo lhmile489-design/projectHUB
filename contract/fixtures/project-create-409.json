@@ -1,0 +1,22 @@
+{
+  "name": "project-create-409",
+  "given": "admin-project",
+  "request": {
+    "method": "POST",
+    "path": "/api/projects",
+    "headers": { "Origin": "http://example.com" },
+    "body": { "requestId": "22222222-2222-4222-8222-222222222222", "name": "测试项目", "groupId": 1 }
+  },
+  "response": {
+    "status": 409,
+    "body": {
+      "error": {
+        "code": "NAME_TAKEN",
+        "message": "已有同名项目",
+        "details": { "field": "name" },
+        "traceId": "ignored"
+      }
+    }
+  },
+  "ignore": ["error.traceId"]
+}

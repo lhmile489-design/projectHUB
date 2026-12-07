@@ -1,0 +1,14 @@
+{
+  "name": "group-create-201",
+  "given": "admin-session",
+  "request": {
+    "method": "POST",
+    "path": "/api/groups",
+    "headers": { "Origin": "http://example.com" },
+    "body": { "requestId": "22222222-2222-4222-8222-222222222222", "name": "基础设施" }
+  },
+  "response": {
+    "status": 201,
+    "body": { "id": 4, "name": "基础设施", "sortOrder": 4, "version": 1 }
+  }
+}

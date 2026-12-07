@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>17 全局状态拼图页 - ProjectHub 局域网版设计稿</title>
+  <link rel="stylesheet" href="../tokens.css" />
+  <link rel="stylesheet" href="../design-system.css" />
+</head>
+<body>
+  <div class="screen-stage">
+    <div class="artboard-caption">
+      <div class="row gap-2">
+        <span class="mono weight-semibold text-primary">17</span>
+        <span class="weight-medium text-primary">全局状态拼图页</span>
+        <span class="tag">PRD 第8/9节 · F13</span>
+      </div>
+      <div class="row gap-3">
+        <span class="mono">1440 × Auto（画板汇总页）</span>
+        <a href="../index.html">返回设计总览</a>
+      </div>
+    </div>
+    <div class="artboard artboard--sheet">
+      
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/><path d="M8 10v4"/><path d="M12 10v2"/><path d="M16 10v6"/></svg></span>
+          <span class="brand-name">全局与异常状态拼图页</span>
+          <span class="brand-tag">P0 全局交互契约</span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span class="text-12 text-secondary">覆盖并发冲突、断线重连、会话失效、危险确认、未保存离开、未知结果、骨架屏、空状态、错误重试与 Toast</span>
+      </div>
+    </header>
+
+    <main class="sheet-container">
+      <!-- 1. Edit Conflict + Unknown Save Result -->
+      <section class="sheet-section" aria-labelledby="gs-conflict-h">
+        <div class="row-between">
+          <h2 id="gs-conflict-h" class="text-16 weight-semibold">1. 多人并发编辑冲突 &amp; 保存结果未知核实（PRD F13 / 第9节）</h2>
+          <span class="tag">弹窗内状态</span>
+        </div>
+        <div class="sheet-grid-2">
+          <!-- Conflict Modal -->
+          <div class="modal auth-card--fluid">
+            <header class="modal-header">
+              <h3 class="modal-title">编辑项目 · 并发冲突提示</h3>
+              <button type="button" class="btn btn--ghost btn--icon-sm" aria-label="关闭"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+            </header>
+            <div class="modal-body">
+              <div class="callout callout--warn" role="alert">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+                <div class="col gap-2 flex-1">
+                  <span class="weight-semibold">该项目已被 张三 在 14:32 修改</span>
+                  <div class="diff-box text-12">
+                    <div class="row-between"><span>整体进度</span><span class="mono">30% → <strong>45%</strong></span></div>
+                    <div class="row-between"><span>截止日期</span><span class="mono">2026-12-20 → <strong>2026-12-25</strong></span></div>
+                  </div>
+                  <span class="text-12">你当前填写的修改仍保留在下方表单中，请选择处理方式：</span>
+                </div>
+              </div>
+              <div class="form-grid">
+                <div class="form-field">
+                  <label class="form-label" for="cf-prog">你的进度修改</label>
+                  <input id="cf-prog" class="input mono" type="number" value="40" />
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="cf-due">你的截止日期修改</label>
+                  <input id="cf-due" class="input mono" type="text" value="2026-12-22" />
+                </div>
+              </div>
+            </div>
+            <footer class="modal-footer">
+              <button type="button" class="btn btn--ghost">放弃我的修改（采用最新值）</button>
+              <button type="button" class="btn btn--secondary">覆盖保存</button>
+            </footer>
+          </div>
+
+          <!-- Unknown Save Result + Deleted by Other -->
+          <div class="col gap-4">
+            <div class="modal auth-card--fluid">
+              <header class="modal-header">
+                <h3 class="modal-title">新建项目 · 网络超时核实态</h3>
+                <button type="button" class="btn btn--ghost btn--icon-sm is-disabled" disabled aria-label="核实中禁止关闭"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+              </header>
+              <div class="modal-body">
+                <div class="callout callout--warn" role="status" aria-live="polite">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
+                  <div class="col gap-1">
+                    <span class="weight-semibold">保存结果未知，正在核实…</span>
+                    <span class="text-12">网络请求超时，系统正凭唯一请求标识向服务端核实是否已创建成功，请勿关闭页面，避免重复写入。</span>
+                  </div>
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="uk-name">项目名称</label>
+                  <input id="uk-name" class="input input--readonly" type="text" value="统一配置中心鉴权改造" readonly />
+                </div>
+              </div>
+              <footer class="modal-footer">
+                <button type="button" class="btn btn--primary is-disabled" disabled><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg><span>正在核实…</span></button>
+              </footer>
+            </div>
+
+            <div class="callout callout--warn" role="alert">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
+              <div class="col gap-1">
+                <span class="weight-semibold">正在查看的项目被他人移入回收站（抽屉内提示）</span>
+                <span class="text-12">“该项目已被 张三 移入回收站”，提示 2 秒后自动关闭抽屉并从列表移除。</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Offline & Reconnected Top Banners + Session Expired Overlay -->
+      <section class="sheet-section" aria-labelledby="gs-conn-h">
+        <div class="row-between">
+          <h2 id="gs-conn-h" class="text-16 weight-semibold">2. 断线重连顶栏通栏 &amp; 会话失效覆盖登录框（PRD F02 / F13）</h2>
+          <span class="tag">全局通栏与遮罩</span>
+        </div>
+        <div class="col gap-3">
+          <!-- Offline State Strip -->
+          <div class="card">
+            <div class="topbar">
+              <div class="row gap-2"><span class="brand-mark"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/><path d="M8 10v4"/><path d="M12 10v2"/><path d="M16 10v6"/></svg></span><span class="brand-name">研发效能与平台组</span></div>
+              <div class="row gap-3">
+                <button type="button" class="btn btn--primary is-disabled" disabled title="断线期间禁止保存"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg><span>新建项目</span></button>
+                <div class="conn-status conn-status--offline"><span class="conn-dot conn-dot--offline"></span><span>连接已断开</span></div>
+              </div>
+            </div>
+            <div class="global-banner global-banner--warn" role="alert">
+              <div class="global-banner-main">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h.01"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/><path d="M5 12.859a10 10 0 0 1 5.17-2.69"/><path d="M19 12.859a10 10 0 0 0-2.007-1.523"/><path d="M2 8.82a15 15 0 0 1 4.177-2.643"/><path d="M22 8.82a15 15 0 0 0-11.288-3.764"/><path d="m2 2 20 20"/></svg>
+                <span>连接已断开，正在重连…（期间所有保存按钮已禁用，页面内容只读保留）</span>
+              </div>
+              <span class="mono text-12">自动重连中</span>
+            </div>
+          </div>
+
+          <!-- Reconnected Strip -->
+          <div class="global-banner global-banner--ok" role="status">
+            <div class="global-banner-main">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+              <span>已重新连接（数据已自动刷新，2 秒后通栏收起）</span>
+            </div>
+          </div>
+
+          <!-- Session Expired Modal over Preserved Context -->
+          <div class="wf-box p-4 col gap-3">
+            <div class="row-between">
+              <span class="text-12 text-muted">背景页面：保留当前筛选、滚动位置与未提交表单输入（模糊/变暗遮罩覆盖，不跳转丢失输入）</span>
+              <span class="design-note">会话失效覆盖层</span>
+            </div>
+            <div class="row gap-4">
+              <div class="modal modal--sm">
+                <header class="modal-header">
+                  <h3 class="modal-title">登录已失效</h3>
+                </header>
+                <div class="modal-body">
+                  <p class="text-13 text-secondary">会话已过期或密码已变更。重新登录原账号（<span class="mono">lisi</span>）后可继续提交刚才编辑的内容。</p>
+                  <div class="form-field">
+                    <label class="form-label" for="re-user">用户名</label>
+                    <input id="re-user" class="input mono" type="text" value="lisi" />
+                  </div>
+                  <div class="form-field">
+                    <label class="form-label" for="re-pwd">密码<span class="form-req">*</span></label>
+                    <input id="re-pwd" class="input mono is-focused" type="password" value="••••••••••" />
+                  </div>
+                </div>
+                <footer class="modal-footer">
+                  <button type="button" class="btn btn--primary w-full">重新登录并继续</button>
+                </footer>
+              </div>
+              <div class="col gap-2 flex-1">
+                <div class="toast toast--ok" role="status" aria-live="polite">
+                  <div class="row gap-2">
+                    <span class="text-ok"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
+                    <span>已保存项目“数据中台订单域接入”（3 秒自动消失）</span>
+                  </div>
+                </div>
+                <div class="toast toast--danger" role="alert">
+                  <div class="row-start gap-2">
+                    <span class="text-danger"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></span>
+                    <div class="col gap-1">
+                      <span class="weight-semibold">保存失败，请稍后重试</span>
+                      <span class="text-12 text-secondary">服务端写入异常，你的表单输入已完整保留（需手动关闭）</span>
+                    </div>
+                  </div>
+                  <button type="button" class="btn btn--ghost btn--icon-sm" aria-label="关闭错误提示"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+                </div>
+                <div class="card p-3 row-between is-just-updated">
+                  <div class="row gap-2">
+                    <span class="group-dot group-dot--1"></span>
+                    <span class="weight-medium">移动端首屏性能优化</span>
+                  </div>
+                  <span class="design-note">他人刚更新行：--color-accent-soft 高亮 1.2s 平滑淡出</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Destructive & Unsaved Confirmation Modals (400px) -->
+      <section class="sheet-section" aria-labelledby="gs-confirm-h">
+        <div class="row-between">
+          <h2 id="gs-confirm-h" class="text-16 weight-semibold">3. 危险操作确认与未保存提醒弹窗（小号 400px，默认焦点在“取消”）</h2>
+          <span class="tag">PRD F05 / F14 / F03</span>
+        </div>
+        <div class="sheet-grid-3">
+          <!-- Move to Trash -->
+          <div class="modal modal--sm auth-card--fluid">
+            <header class="modal-header"><h3 class="modal-title">移入回收站？</h3></header>
+            <div class="modal-body">
+              <p class="text-13 text-secondary">确定将项目 <strong>“数据中台订单域接入”</strong> 移入回收站吗？其下属的 <span class="mono">5</span> 个任务与进展记录将一并隐藏，<strong>30 天后自动彻底删除</strong>。</p>
+            </div>
+            <footer class="modal-footer">
+              <button type="button" class="btn btn--secondary is-focused">取消</button>
+              <button type="button" class="btn btn--danger">移入回收站</button>
+            </footer>
+          </div>
+
+          <!-- Permanent Delete -->
+          <div class="modal modal--sm auth-card--fluid">
+            <header class="modal-header"><h3 class="modal-title">彻底删除项目？</h3></header>
+            <div class="modal-body">
+              <p class="text-13 text-secondary">确定永久删除 <strong>“Q3 压测临时环境清理”</strong> 吗？该项目及其全部任务、进展记录将立即销毁，<strong>不可恢复</strong>。</p>
+            </div>
+            <footer class="modal-footer">
+              <button type="button" class="btn btn--secondary is-focused">取消</button>
+              <button type="button" class="btn btn--danger">彻底删除</button>
+            </footer>
+          </div>
+
+          <!-- Deactivate Member -->
+          <div class="modal modal--sm auth-card--fluid">
+            <header class="modal-header"><h3 class="modal-title">停用成员账号？</h3></header>
+            <div class="modal-body">
+              <p class="text-13 text-secondary">停用后，<strong>王五（wangwu）</strong> 的所有登录会话立即失效且无法登录；其负责的项目与任务保持原归属并标记“（已停用）”。</p>
+            </div>
+            <footer class="modal-footer">
+              <button type="button" class="btn btn--secondary is-focused">取消</button>
+              <button type="button" class="btn btn--danger">确认停用</button>
+            </footer>
+          </div>
+
+          <!-- Unsaved Changes -->
+          <div class="modal modal--sm auth-card--fluid">
+            <header class="modal-header"><h3 class="modal-title">放弃未保存的修改？</h3></header>
+            <div class="modal-body">
+              <p class="text-13 text-secondary">你在当前表单中有未保存的修改，关闭后这些内容将丢失。</p>
+            </div>
+            <footer class="modal-footer">
+              <button type="button" class="btn btn--secondary is-focused">继续编辑</button>
+              <button type="button" class="btn btn--danger">放弃修改</button>
+            </footer>
+          </div>
+
+          <!-- Complete Project with Open Tasks (F05) -->
+          <div class="modal modal--sm auth-card--fluid">
+            <header class="modal-header"><h3 class="modal-title">标记项目为已完成？</h3></header>
+            <div class="modal-body">
+              <p class="text-13 text-secondary"><strong>“移动端首屏性能优化”</strong> 还有 <strong class="mono">2</strong> 个未完成任务，仍要标记完成吗？确认后项目进度将自动设为 <span class="mono">100%</span>。</p>
+            </div>
+            <footer class="modal-footer">
+              <button type="button" class="btn btn--secondary is-focused">取消</button>
+              <button type="button" class="btn btn--primary">仍标记完成</button>
+            </footer>
+          </div>
+
+          <!-- Remove Member with Open Tasks (F06 / AC10) -->
+          <div class="modal modal--sm auth-card--fluid">
+            <header class="modal-header"><h3 class="modal-title">移除项目成员？</h3></header>
+            <div class="modal-body">
+              <p class="text-13 text-secondary"><strong>赵敏</strong> 在本项目中仍有 <strong class="mono">1</strong> 个未完成任务。移除后她将变为只读，这些任务仍指派给她并标“已不在项目中”，可稍后改派。</p>
+            </div>
+            <footer class="modal-footer">
+              <button type="button" class="btn btn--secondary is-focused">取消</button>
+              <button type="button" class="btn btn--danger">确认移除</button>
+            </footer>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Skeletons, Empty States & Load Error -->
+      <section class="sheet-section" aria-labelledby="gs-empty-h">
+        <div class="row-between">
+          <h2 id="gs-empty-h" class="text-16 weight-semibold">4. 加载骨架屏、三种空状态与加载失败重试（PRD 第8节）</h2>
+          <span class="tag">反馈与兜底</span>
+        </div>
+
+        <!-- Skeletons Preview -->
+        <div class="sheet-grid-3">
+          <div class="card p-4 col gap-3" aria-busy="true" aria-label="总览 KPI 加载骨架">
+            <span class="text-12 text-muted">加载骨架 · 总览 KPI 与列表</span>
+            <div class="row gap-2">
+              <div class="skeleton-block flex-1"></div>
+              <div class="skeleton-block flex-1"></div>
+              <div class="skeleton-block flex-1"></div>
+            </div>
+            <div class="skeleton-line w-pct-80"></div>
+            <div class="skeleton-line w-pct-60"></div>
+          </div>
+          <div class="card p-4 col gap-3" aria-busy="true" aria-label="看板卡片加载骨架">
+            <span class="text-12 text-muted">加载骨架 · 项目看板卡片</span>
+            <div class="skeleton-line w-pct-70"></div>
+            <div class="skeleton-line w-pct-40"></div>
+            <div class="skeleton-line w-pct-100"></div>
+          </div>
+          <div class="card p-4 col gap-2" aria-busy="true" aria-label="列表表格行加载骨架">
+            <span class="text-12 text-muted">加载骨架 · 表格行</span>
+            <div class="skeleton-line w-pct-100"></div>
+            <div class="skeleton-line w-pct-100"></div>
+            <div class="skeleton-line w-pct-85"></div>
+          </div>
+        </div>
+
+        <!-- 3 Empty States + 1 Error State -->
+        <div class="sheet-grid-4">
+          <div class="card empty-state">
+            <svg class="icon icon--empty" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></svg>
+            <span class="weight-semibold">还没有任何项目</span>
+            <p class="text-12 text-muted">创建团队的第一个项目，按分组跟踪进度与截止日期风险。</p>
+            <button type="button" class="btn btn--primary btn--sm"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg><span>新建项目</span></button>
+          </div>
+
+          <div class="card empty-state">
+            <svg class="icon icon--empty" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <span class="weight-semibold">没有符合条件的项目</span>
+            <p class="text-12 text-muted">当前分组或关键字未匹配到结果，请尝试放宽条件。</p>
+            <button type="button" class="btn btn--secondary btn--sm">清除筛选条件</button>
+          </div>
+
+          <div class="card empty-state">
+            <svg class="icon icon--empty" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="m9 12 2 2 4-4"/></svg>
+            <span class="weight-semibold">暂时没有指派给你的任务</span>
+            <p class="text-12 text-muted">你可以前往项目看板查看团队正在推进的事项。</p>
+            <a class="btn btn--secondary btn--sm" href="05-projects-kanban-1440.html">前往项目页</a>
+          </div>
+
+          <div class="card empty-state">
+            <svg class="icon icon--empty" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+            <span class="weight-semibold text-danger">数据加载失败</span>
+            <p class="text-12 text-muted">无法从局域网服务端获取项目列表，请检查连接后重试。</p>
+            <button type="button" class="btn btn--secondary btn--sm"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg><span>重试</span></button>
+          </div>
+        </div>
+      </section>
+    </main>
+    </div>
+  </div>
+  <script src="../ui-preview.js"></script>
+</body>
+</html>

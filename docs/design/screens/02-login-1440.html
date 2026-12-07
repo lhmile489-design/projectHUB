@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>02 登录页（默认 / 错误 / 锁定三态） 1440 - ProjectHub 局域网版设计稿</title>
+  <link rel="stylesheet" href="../tokens.css" />
+  <link rel="stylesheet" href="../design-system.css" />
+</head>
+<body>
+  <div class="screen-stage">
+    <div class="artboard-caption">
+      <div class="row gap-2">
+        <span class="mono weight-semibold text-primary">02</span>
+        <span class="weight-medium text-primary">登录页（默认 / 错误 / 锁定三态） 1440</span>
+        <span class="tag">PRD F02 / AC03</span>
+      </div>
+      <div class="row gap-3">
+        <span class="mono">1440 × 900</span>
+        <a href="../index.html">返回设计总览</a>
+      </div>
+    </div>
+    <div class="artboard">
+      
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/><path d="M8 10v4"/><path d="M12 10v2"/><path d="M16 10v6"/></svg></span>
+          <span class="brand-name">研发效能与平台组</span>
+          <span class="brand-tag">ProjectHub 局域网版</span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span class="design-note">同屏并列展示 3 种登录状态：默认态 / 密码错误态 / 连续 5 次失败锁定态</span>
+      </div>
+    </header>
+    <main class="auth-canvas">
+      <div class="auth-compare-grid">
+        <!-- 2A: Default State -->
+        <section class="auth-card auth-card--fluid" aria-labelledby="login-normal-title">
+          <div class="row-between">
+            <h2 id="login-normal-title" class="page-title">成员登录</h2>
+            <span class="tag">2A 默认态</span>
+          </div>
+          <p class="text-13 text-secondary">请输入管理员分配的局域网账号登录工作区。</p>
+          <div class="col gap-3">
+            <div class="form-field">
+              <label class="form-label" for="l1-user">用户名<span class="form-req">*</span></label>
+              <input id="l1-user" class="input mono is-focused" type="text" value="lisi" />
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="l1-pwd">密码<span class="form-req">*</span></label>
+              <input id="l1-pwd" class="input mono" type="password" value="••••••••••" />
+            </div>
+          </div>
+          <button type="button" class="btn btn--primary w-full">登录</button>
+          <p class="text-12 text-muted">忘记密码请联系团队管理员（张三）重置临时密码。</p>
+        </section>
+
+        <!-- 2B: Error State -->
+        <section class="auth-card auth-card--fluid" aria-labelledby="login-err-title">
+          <div class="row-between">
+            <h2 id="login-err-title" class="page-title">成员登录</h2>
+            <span class="badge badge--danger"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span>2B 错误态</span></span>
+          </div>
+          <div class="callout callout--danger" role="alert">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+            <span>用户名或密码错误</span>
+          </div>
+          <div class="col gap-3">
+            <div class="form-field">
+              <label class="form-label" for="l2-user">用户名<span class="form-req">*</span></label>
+              <input id="l2-user" class="input input--error mono" type="text" value="lisi" aria-invalid="true" />
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="l2-pwd">密码<span class="form-req">*</span></label>
+              <input id="l2-pwd" class="input input--error mono" type="password" value="••••••••" aria-invalid="true" />
+            </div>
+          </div>
+          <button type="button" class="btn btn--primary w-full">登录</button>
+          <p class="text-12 text-muted">不区分用户名或密码哪项错误；连续 5 次失败将临时锁定 10 分钟。</p>
+        </section>
+
+        <!-- 2C: Locked State -->
+        <section class="auth-card auth-card--fluid" aria-labelledby="login-lock-title">
+          <div class="row-between">
+            <h2 id="login-lock-title" class="page-title">成员登录</h2>
+            <span class="badge badge--warn"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span>2C 锁定态</span></span>
+          </div>
+          <div class="callout callout--warn" role="alert">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <div class="col gap-1">
+              <span class="weight-semibold">已锁定，约 8 分钟后再试</span>
+              <span class="text-12">账号 lisi 连续 5 次密码验证失败，锁定期内无法登录。</span>
+            </div>
+          </div>
+          <div class="col gap-3">
+            <div class="form-field">
+              <label class="form-label" for="l3-user">用户名</label>
+              <input id="l3-user" class="input input--readonly mono" type="text" value="lisi" readonly />
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="l3-pwd">密码</label>
+              <input id="l3-pwd" class="input input--readonly mono" type="password" value="" placeholder="锁定期间不可输入" readonly />
+            </div>
+          </div>
+          <button type="button" class="btn btn--primary w-full is-disabled" disabled>已锁定（约 8 分钟后再试）</button>
+          <p class="text-12 text-muted">如需立即恢复，可联系管理员在“设置 · 成员管理”重置密码。</p>
+        </section>
+      </div>
+    </main>
+    </div>
+  </div>
+  <script src="../ui-preview.js"></script>
+</body>
+</html>

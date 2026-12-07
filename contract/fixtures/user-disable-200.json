@@ -1,0 +1,23 @@
+{
+  "name": "user-disable-200",
+  "given": "admin-and-member",
+  "request": {
+    "method": "POST",
+    "path": "/api/users/2/disable",
+    "headers": { "Origin": "http://example.com" }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "id": 2,
+      "username": "member",
+      "displayName": "成员",
+      "role": "member",
+      "disabled": true,
+      "disabledAt": "ignored",
+      "createdAt": "ignored",
+      "version": 2
+    }
+  },
+  "ignore": ["disabledAt", "createdAt"]
+}

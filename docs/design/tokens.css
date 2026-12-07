@@ -1,0 +1,242 @@
+/* ==========================================================================
+ * ProjectHub LAN Edition - Design Tokens v0.2
+ * Style Language: #16 Micro-interactions (微交互效率工作台)
+ * Reference: 16-micro-interactions.html + DESIGN.md v0.2
+ * Discipline: Pure :root custom properties. Zero bare values in components.
+ * ========================================================================== */
+
+:root {
+  /* --- 1. Surfaces & Cloud-Gray Canvas --- */
+  --color-canvas: #F6F7FB;
+  --color-surface: #FFFFFF;
+  --color-surface-glass: rgba(255, 255, 255, 0.88);
+  --color-surface-hover: #F6F8FE;
+  --color-subtle: #EEF0F7;
+  --color-subtle-hover: #E4E8F3;
+  --color-track: #E6E9F2;
+  --color-switch-off: #CDD1DE;
+
+  /* --- 2. Borders (1px hairlines + 1.5px tactile control borders) --- */
+  --color-border: #E2E5F0;
+  --color-border-strong: #CBD0E1;
+  --color-border-accent: #8AB0F7;
+  --color-border-accent-soft: #BBD0FB;
+
+  /* --- 3. Ink & Typography Hierarchy (All verified >= 4.5:1 WCAG AA) --- */
+  --color-text: #1B1F2E;
+  --color-text-secondary: #4C5265;
+  --color-text-muted: #5B6278;
+  --color-text-on-solid: #FFFFFF;
+
+  /* --- 4. Primary Interaction Blue & Brand Gradient --- */
+  --color-accent: #2563EB;
+  --color-accent-hover: #1D4ED8;
+  --color-accent-soft: #E0E7FF;
+  --color-accent-ink: #1D4ED8;
+  --color-new-ink: #3730A3;
+  --gradient-brand: linear-gradient(135deg, #2563EB, #7C3AED);
+  --gradient-progress-accent: linear-gradient(90deg, #2563EB, #4F46E5);
+
+  --color-info: var(--color-accent-ink);
+  --color-info-soft: var(--color-accent-soft);
+
+  /* --- 5. Semantic Tri-Color Feedback (Success / Amber / Error + Neutral) --- */
+  --color-ok: #15803D;
+  --color-ok-hover: #166534;
+  --color-ok-vibrant: #22C55E;
+  --color-ok-soft: #DCFCE7;
+  --color-ok-tint: #F5FDF8;
+  --color-ok-border: #86EFAC;
+
+  --color-warn: #92400E;
+  --color-warn-vibrant: #F59E0B;
+  --color-warn-soft: #FEF3C7;
+  --color-warn-tint: #FFFBEB;
+  --color-warn-border: #FCD34D;
+
+  --color-danger: #DC2626;
+  --color-danger-hover: #B91C1C;
+  --color-danger-ink: #B91C1C;
+  --color-danger-vibrant: #EF4444;
+  --color-danger-soft: #FEE2E2;
+  --color-danger-tint: #FFF7F7;
+  --color-danger-border: #FCA5A5;
+
+  --color-neutral: #4C5265;
+  --color-neutral-soft: #EBEEF5;
+  --color-neutral-border: #D4D9E6;
+
+  /* --- 6. Scrim / Backdrop --- */
+  --color-scrim: rgba(27, 31, 46, 0.34);
+
+  /* --- 7. Group Colors (1..6) & Avatar Soft Tints --- */
+  --color-group-1: #2563EB;
+  --color-group-1-soft: #E0E7FF;
+  --color-group-1-ink: #1D4ED8;
+
+  --color-group-2: #0D9488;
+  --color-group-2-soft: #CCFBF1;
+  --color-group-2-ink: #0F766E;
+
+  --color-group-3: #D97706;
+  --color-group-3-soft: #FEF3C7;
+  --color-group-3-ink: #92400E;
+
+  --color-group-4: #7C3AED;
+  --color-group-4-soft: #EDE9FE;
+  --color-group-4-ink: #5B21B6;
+
+  --color-group-5: #E11D48;
+  --color-group-5-soft: #FFE4E6;
+  --color-group-5-ink: #BE123C;
+
+  --color-group-6: #475569;
+  --color-group-6-soft: #E2E8F0;
+  --color-group-6-ink: #334155;
+
+  /* --- 8. Typography: Display (Manrope), Body (Inter), Mono (Tabular) --- */
+  --font-display: "Manrope", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-sans: "Inter", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, "PingFang SC", "Microsoft YaHei", monospace;
+
+  --text-12: 12px;
+  --leading-12: 18px;
+
+  --text-13: 13px;
+  --leading-13: 20px;
+
+  --text-14: 14px;
+  --leading-14: 22px;
+
+  --text-16: 16px;
+  --leading-16: 24px;
+
+  --text-20: 20px;
+  --leading-20: 28px;
+
+  --text-24: 24px;
+  --leading-24: 32px;
+
+  --text-32: 32px;
+  --leading-32: 40px;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --weight-extrabold: 800;
+
+  /* --- 9. Spacing Scale (4px base: 4, 8, 12, 16, 20, 24, 32, 48) --- */
+  --space-0: 0px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+
+  /* --- 10. Tactile Control & Layout Dimensions --- */
+  --control-sm: 30px;
+  --control-md: 36px;
+  --control-lg: 42px;
+  --row-height: 44px;
+  --row-height-compact: 38px;
+
+  --icon-inline: 16px;
+  --icon-btn: 20px;
+  --icon-empty: 48px;
+
+  --avatar-sm: 26px;
+  --avatar-md: 34px;
+  --dot-sm: 6px;
+  --dot-md: 8px;
+  --progress-height: 8px;
+  --group-bar-width: 4px;
+  --opacity-disabled: 0.45;
+
+  --switch-w: 44px;
+  --switch-h: 24px;
+  --switch-knob: 18px;
+  --switch-offset: 3px;
+  --switch-travel: 20px;
+  --spinner-size: 18px;
+  --spinner-border: 2.5px;
+
+  --topbar-height: 56px;
+  --sidebar-width: 236px;
+  --sidebar-collapsed-width: 60px;
+  --drawer-width: 640px;
+  --modal-sm: 420px;
+  --modal-md: 560px;
+  --modal-lg: 720px;
+  --toast-width: 360px;
+  --card-min-width: 280px;
+  --search-width: 320px;
+  --auth-card-width: 448px;
+
+  --artboard-w-1440: 1440px;
+  --artboard-h-1440: 900px;
+  --artboard-w-1280: 1280px;
+  --artboard-h-1280: 800px;
+  --artboard-w-1024: 1024px;
+  --artboard-h-1024: 768px;
+
+  /* --- 11. Radii, Borders & Elevation (16-micro-interactions Signature) --- */
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-control: 10px;
+  --radius-surface: 14px;
+  --radius-panel: 16px;
+  --radius-pill: 999px;
+
+  --border-width: 1px;
+  --border-control: 1.5px;
+  --focus-ring-width: 3px;
+  --focus-ring-offset: 2px;
+  --blur-topbar: 10px;
+
+  --shadow-none: none;
+  --shadow-card: 0 4px 14px rgba(27, 31, 46, 0.06);
+  --shadow-card-hover: 0 8px 22px rgba(27, 31, 46, 0.12);
+  --shadow-primary: 0 6px 16px rgba(37, 99, 235, 0.28);
+  --shadow-primary-hover: 0 9px 20px rgba(37, 99, 235, 0.35);
+  --shadow-danger: 0 6px 16px rgba(220, 38, 38, 0.25);
+  --shadow-ok: 0 6px 16px rgba(21, 128, 61, 0.28);
+  --shadow-knob: 0 2px 5px rgba(27, 31, 46, 0.28);
+  --shadow-brand: 0 5px 14px rgba(37, 99, 235, 0.32);
+  --shadow-dropdown: 0 10px 28px rgba(27, 31, 46, 0.13);
+  --shadow-overlay: 0 20px 50px rgba(27, 31, 46, 0.16);
+
+  /* --- 12. Micro-Interaction Timings & Spring Curves --- */
+  --duration-zero: 0.01ms;
+  --duration-instant: 70ms;
+  --duration-fast: 90ms;
+  --duration-pop: 220ms;
+  --duration-overlay: 200ms;
+  --duration-spin: 700ms;
+  --duration-pulse: 1800ms;
+
+  --ease-standard: ease;
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-enter: cubic-bezier(0.2, 0, 0, 1);
+
+  --lift-btn: -1px;
+  --lift-card: -2px;
+  --scale-press: 0.96;
+  --scale-card-press: 0.99;
+  --scale-nav-press: 0.95;
+  --scale-pop-start: 0.4;
+  --scale-pulse-peak: 1.45;
+
+  /* --- 13. Z-Index Layers --- */
+  --z-content: 0;
+  --z-sticky: 10;
+  --z-dropdown: 20;
+  --z-drawer: 30;
+  --z-modal: 40;
+  --z-banner: 45;
+  --z-toast: 50;
+  --z-tooltip: 60;
+}

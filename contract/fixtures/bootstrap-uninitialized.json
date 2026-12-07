@@ -1,0 +1,20 @@
+{
+  "name": "bootstrap-uninitialized",
+  "given": "empty",
+  "request": {
+    "method": "GET",
+    "path": "/api/bootstrap"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "initialized": false,
+      "teamName": null,
+      "today": "ignored",
+      "weekStart": "ignored",
+      "weekEnd": "ignored",
+      "user": null
+    }
+  },
+  "ignore": ["today", "weekStart", "weekEnd"]
+}

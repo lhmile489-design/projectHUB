@@ -1,0 +1,35 @@
+{
+  "name": "setup-201",
+  "given": "empty",
+  "request": {
+    "method": "POST",
+    "path": "/api/setup",
+    "headers": {
+      "Origin": "http://example.com"
+    },
+    "body": {
+      "requestId": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+      "teamName": "初始化测试团队",
+      "username": "newadmin",
+      "displayName": "新管理员",
+      "password": "$TEST_PASSWORD"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "Set-Cookie": "ph_sid=<token>; Path=/; Max-Age=604800; HttpOnly; SameSite=Lax"
+    },
+    "body": {
+      "user": {
+        "id": 1,
+        "username": "newadmin",
+        "displayName": "新管理员",
+        "role": "admin",
+        "mustChangePassword": false,
+        "version": 1
+      }
+    }
+  },
+  "ignore": ["headers.set-cookie.token"]
+}

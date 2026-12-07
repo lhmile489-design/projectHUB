@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ProjectHub 局域网版 · UI 设计稿总览（阶段 05）</title>
+  <link rel="stylesheet" href="tokens.css" />
+  <link rel="stylesheet" href="design-system.css" />
+</head>
+<body>
+  <div class="workbench">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/><path d="M8 10v4"/><path d="M12 10v2"/><path d="M16 10v6"/></svg>
+          </span>
+          <span class="brand-name">ProjectHub 局域网版 · UI 设计稿审阅台</span>
+          <span class="brand-tag">风格：16 微交互 Micro-interactions · v0.2</span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span id="wb-current-label" class="mono text-13 weight-semibold">04 总览 1440（1440×900）</span>
+        <div class="segmented" role="group" aria-label="画板缩放模式">
+          <button type="button" id="btn-scale-fit" class="segmented-item is-active">自适应窗口</button>
+          <button type="button" id="btn-scale-100" class="segmented-item">100% 原始像素</button>
+        </div>
+        <a id="wb-open-raw" class="btn btn--secondary btn--sm" href="screens/04-overview-1440.html" target="_blank" rel="noopener">
+          <span>独立窗口打开画板</span>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+        </a>
+      </div>
+    </header>
+
+    <div class="workbench-body">
+      <aside class="workbench-rail" aria-label="设计稿画板目录（共 22 张）">
+        <div class="nav-group">
+          <div class="nav-section-title"><span>一、认证与初始化（P0）</span><span>3 屏</span></div>
+          <button type="button" class="nav-item" data-screen="screens/01-init-1440.html" data-mode="1440" data-label="01 初始化页 1440（1440×900）">
+            <span class="nav-item-left"><span class="mono text-muted">01</span><span>初始化页 1440</span></span>
+            <span class="nav-count">1440</span>
+          </button>
+          <button type="button" class="nav-item" data-screen="screens/02-login-1440.html" data-mode="1440" data-label="02 登录页·三态并列 1440（1440×900）">
+            <span class="nav-item-left"><span class="mono text-muted">02</span><span>登录页（默认/错误/锁定）</span></span>
+            <span class="nav-count">1440</span>
+          </button>
+          <button type="button" class="nav-item" data-screen="screens/03-force-password-1440.html" data-mode="1440" data-label="03 首次登录强制改密码 1440（1440×900）">
+            <span class="nav-item-left"><span class="mono text-muted">03</span><span>首次登录强制改密码</span></span>
+            <span class="nav-count">1440</span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-section-title"><span>二、核心协作工作台（P0）</span><span>12 屏</span></div>
+          <button type="button" class="nav-item is-active" data-screen="screens/04-overview-1440.html" data-mode="1440" data-label="04 总览 1440（1440×900）">
+            <span class="nav-item-left"><span class="mono text-muted">04</span><span>总览 1440</span></span>
+            <span class="nav-count">1440</span>
+          </button>
+          <button type="button" class="nav-item" data-screen="screens/04b-overview-1280.html" data-mode="1280" data-label="04b 总览 1280（1280×800）">
+            <span class="nav-item-left"><span class="mono text-muted">04b</span><span>总览 1280</span></span>
+            <span class="nav-count">1280</span>
+          </button>
+          <button type="button" class="nav-item" data-screen="screens/05-projects-kanban-1440.html" data-mode="1440" data-label="05 项目·分组看板 1440（1440×900）">
+            <span class="nav-item-left"><span class="mono text-muted">05</span><span>项目·分组看板 1440</span></span>
+            <span class="nav-count">1440</span>
+          </button>
+          <button type="button" class="nav-item" data-screen="screens/05b-projects-kanban-1280.html" data-mode="1280" data-label="05b 项目·分组看板 1280（1280×800）">
+            <span class="nav-item-left"><span class="mono text-muted">05b</span><span>项目·分组看板 1280</span></span>
+            <span class="nav-count">1280</span>
+          </button>
+          <button type="button" class="nav-item" data-screen="screens/05c-projects-kanban-1024.html" data-mode="1024" data-label="05c 项目·分组看板 1024（1024×768 侧栏收起）">
+            <span class="nav-item-left"><span class="mono text-muted">05c</span><span>项目·分组看板 1024</span></span>
+            <span class="nav-count">1024</span>
+          </button>
+          <button type="button" class="nav-item" data-screen="screens/06-projects-list-1440.html" data-mode="1440" data-label="06 项目·列表 1440（1440×900）">
+            <span class="nav-item-left"><span class="mono text-muted">06</span><span>项目·列表 1440</span></span>
+            <span class="nav-count">1440</span>
+          </button>
+          <button type="button" class="nav-item" data-screen="screens/07-project-drawer-edit-1440.html" data-mode="1440" data-label="07 项目详情抽屉·可编辑 1440（1440×900）">
+            <span class="nav-item-left"><span class="mono text-muted">07</span><span>项目详情抽屉·可编辑</span></span>
+            <span class="nav-count">1440</span>
+          </button>
+          <button type="button" class="nav-item" data-screen="screens/08-project-drawer-readonly-1440.html" data-mode="1440" data-label="08 项目详情抽屉·只读 1440（1440×900）">
+            <span class="nav-item-left"><span class="mono text-muted">08</span><span>项目详情抽屉·只读</span></span>
+            <span class="nav-count">1440</span>
+          </button>
+          <button type="button" class="nav-item" data-screen="screens/09-project-modal-1440.html" data-mode="1440" data-label="09 项目新建/编辑弹窗（含错误态） 1440">
+            <span class="nav-item-left"><span class="mono text-muted">09</span><span>项目新建/编辑弹窗</span></span>
+            <span class="nav-count">1440</span>
+          </button>
+          <button type="button" class="nav-item" data-screen="screens/10-task-modal-1440.html" data-mode="1440" data-label="10 任务新建/编辑弹窗 1440">
+            <span class="nav-item-left"><span class="mono text-muted">10</span><span>任务新建/编辑弹窗</span></span>
+            <span class="nav-count">1440</span>
+          </button>
+          <button type="button" class="nav-item" data-screen="screens/11-my-tasks-1440.html" data-mode="1440" data-label="11 我的任务 1440（1440×900）">
+            <span class="nav-item-left"><span class="mono text-muted">11</span><span>我的任务 1440</span></span>
+            <span class="nav-count">1440</span>
+          </button>
+          <button type="button" class="nav-item" data-screen="screens/12-trash-1440.html" data-mode="1440" data-label="12 回收站 1440（1440×900）">
+            <span class="nav-item-left"><span class="mono text-muted">12</span><span>回收站 1440</span></span>
+            <span class="nav-count">1440</span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-section-title"><span>三、团队与个人设置（P0）</span><span>4 屏</span></div>
+          <button type="button" class="nav-item" data-screen="screens/13-settings-members-1440.html" data-mode="1440" data-label="13 设置·成员管理 1440（管理员）">
+            <span class="nav-item-left"><span class="mono text-muted">13</span><span>设置·成员管理</span></span>
+            <span class="nav-count">1440</span>
+          </button>
+          <button type="button" class="nav-item" data-screen="screens/14-settings-groups-1440.html" data-mode="1440" data-label="14 设置·分组管理 1440（管理员）">
+            <span class="nav-item-left"><span class="mono text-muted">14</span><span>设置·分组管理</span></span>
+            <span class="nav-count">1440</span>
+          </button>
+          <button type="button" class="nav-item" data-screen="screens/15-settings-backups-1440.html" data-mode="1440" data-label="15 设置·备份 1440（管理员）">
+            <span class="nav-item-left"><span class="mono text-muted">15</span><span>设置·备份</span></span>
+            <span class="nav-count">1440</span>
+          </button>
+          <button type="button" class="nav-item" data-screen="screens/16-settings-profile-1440.html" data-mode="1440" data-label="16 设置·个人 1440（李四）">
+            <span class="nav-item-left"><span class="mono text-muted">16</span><span>设置·个人</span></span>
+            <span class="nav-count">1440</span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-section-title"><span>四、全局状态·线框·组件表</span><span>3 屏</span></div>
+          <button type="button" class="nav-item" data-screen="screens/17-global-states.html" data-mode="sheet" data-label="17 全局状态拼图页（冲突/断线/会话/确认/空状态）">
+            <span class="nav-item-left"><span class="mono text-muted">17</span><span>全局状态拼图页</span></span>
+            <span class="nav-count">全状态</span>
+          </button>
+          <button type="button" class="nav-item" data-screen="screens/18-p1-wireframes.html" data-mode="sheet" data-label="18 P1 低保真线框图合集（状态看板/日历/时间线/图表/汇报）">
+            <span class="nav-item-left"><span class="mono text-muted">18</span><span>P1 低保真线框图</span></span>
+            <span class="nav-count">线框</span>
+          </button>
+          <button type="button" class="nav-item" data-screen="screens/19-components-tokens.html" data-mode="sheet" data-label="19 组件与令牌汇总页（Design System Sheet）">
+            <span class="nav-item-left"><span class="mono text-muted">19</span><span>组件与令牌汇总页</span></span>
+            <span class="nav-count">令牌</span>
+          </button>
+        </div>
+      </aside>
+
+      <main id="wb-stage" class="workbench-stage">
+        <div id="wb-frame-wrap" class="workbench-frame-wrap">
+          <iframe id="wb-iframe" class="workbench-iframe wb-frame-1440" src="screens/04-overview-1440.html?embed=1" title="设计稿画板预览"></iframe>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var iframe = document.getElementById('wb-iframe');
+      var wrap = document.getElementById('wb-frame-wrap');
+      var stage = document.getElementById('wb-stage');
+      var labelEl = document.getElementById('wb-current-label');
+      var rawLink = document.getElementById('wb-open-raw');
+      var btnFit = document.getElementById('btn-scale-fit');
+      var btn100 = document.getElementById('btn-scale-100');
+      var fitMode = true;
+      var currentMode = '1440';
+
+      function modeWidth(mode) {
+        if (mode === '1280') return 1280;
+        if (mode === '1024') return 1024;
+        return 1440;
+      }
+
+      function applyScale() {
+        var w = modeWidth(currentMode);
+        if (!fitMode) {
+          wrap.style.transform = 'none';
+          return;
+        }
+        var avail = stage.clientWidth - 32;
+        var s = avail < w ? Math.max(0.5, avail / w) : 1;
+        wrap.style.transform = s < 1 ? 'scale(' + s.toFixed(3) + ')' : 'none';
+      }
+
+      document.querySelectorAll('[data-screen]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('[data-screen]').forEach(function (b) { b.classList.remove('is-active'); });
+          btn.classList.add('is-active');
+          var screen = btn.getAttribute('data-screen');
+          currentMode = btn.getAttribute('data-mode') || '1440';
+          labelEl.textContent = btn.getAttribute('data-label');
+          rawLink.setAttribute('href', screen);
+          iframe.className = 'workbench-iframe wb-frame-' + currentMode;
+          iframe.setAttribute('src', screen + '?embed=1');
+          applyScale();
+        });
+      });
+
+      btnFit.addEventListener('click', function () {
+        fitMode = true;
+        btnFit.classList.add('is-active');
+        btn100.classList.remove('is-active');
+        applyScale();
+      });
+
+      btn100.addEventListener('click', function () {
+        fitMode = false;
+        btn100.classList.add('is-active');
+        btnFit.classList.remove('is-active');
+        applyScale();
+      });
+
+      window.addEventListener('resize', applyScale);
+      applyScale();
+    })();
+  </script>
+</body>
+</html>

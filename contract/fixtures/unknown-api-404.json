@@ -1,0 +1,21 @@
+{
+  "name": "unknown-api-404",
+  "given": "admin-session",
+  "request": {
+    "method": "GET",
+    "path": "/api/unknown"
+  },
+  "response": {
+    "status": 404,
+    "body": {
+      "error": {
+        "code": "NOT_FOUND",
+        "message": "该对象已被删除",
+        "traceId": "ignored"
+      }
+    }
+  },
+  "ignore": [
+    "error.traceId"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "name": "user-reset-204",
+  "given": "admin-and-member",
+  "request": {
+    "method": "POST",
+    "path": "/api/users/2/reset-password",
+    "headers": { "Origin": "http://example.com" },
+    "body": { "newPassword": "$TEST_NEW_PASSWORD" }
+  },
+  "response": { "status": 204, "body": null }
+}

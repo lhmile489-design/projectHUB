@@ -1,0 +1,289 @@
+{
+  "given": "m4-sample",
+  "ignore": [
+    "attention.items.*.updatedAt",
+    "dueThisWeek.*.updatedAt",
+    "myTasks.*.createdAt",
+    "myTasks.*.updatedAt"
+  ],
+  "name": "overview-200",
+  "now": "2026-12-04T09:00:00+08:00",
+  "request": {
+    "method": "GET",
+    "path": "/api/overview"
+  },
+  "response": {
+    "body": {
+      "attention": {
+        "items": [
+          {
+            "dueDate": "2026-12-02",
+            "groupId": 1,
+            "id": 1,
+            "memberIds": [
+              1
+            ],
+            "name": "Overdue A",
+            "openTaskCount": 1,
+            "owner": {
+              "disabled": false,
+              "displayName": "管理员",
+              "id": 1
+            },
+            "progress": 30,
+            "risk": {
+              "daysLeft": -2,
+              "level": "overdue",
+              "reason": "已超过截止日期 2 天",
+              "timeProgress": 100
+            },
+            "startDate": "2026-11-20",
+            "status": "active",
+            "tags": [],
+            "updatedAt": "2026-12-04T08:00:00+07:00",
+            "version": 1
+          },
+          {
+            "dueDate": "2026-12-20",
+            "groupId": 1,
+            "id": 2,
+            "memberIds": [
+              1,
+              2
+            ],
+            "name": "Blocked B",
+            "openTaskCount": 1,
+            "owner": {
+              "disabled": false,
+              "displayName": "管理员",
+              "id": 1
+            },
+            "progress": 20,
+            "risk": {
+              "daysLeft": 16,
+              "level": "blocked",
+              "reason": "处于阻塞状态，需要推动",
+              "timeProgress": 47
+            },
+            "startDate": "2026-11-20",
+            "status": "blocked",
+            "tags": [],
+            "updatedAt": "2026-12-04T08:00:00+07:00",
+            "version": 1
+          },
+          {
+            "dueDate": "2026-12-04",
+            "groupId": 1,
+            "id": 3,
+            "memberIds": [
+              1
+            ],
+            "name": "Urgent C",
+            "openTaskCount": 1,
+            "owner": {
+              "disabled": false,
+              "displayName": "管理员",
+              "id": 1
+            },
+            "progress": 70,
+            "risk": {
+              "daysLeft": 0,
+              "level": "urgent",
+              "reason": "今天到期",
+              "timeProgress": 100
+            },
+            "startDate": "2026-11-30",
+            "status": "active",
+            "tags": [],
+            "updatedAt": "2026-12-04T08:00:00+07:00",
+            "version": 1
+          },
+          {
+            "dueDate": "2026-12-14",
+            "groupId": 1,
+            "id": 4,
+            "memberIds": [
+              1
+            ],
+            "name": "Slipping D",
+            "openTaskCount": 0,
+            "owner": {
+              "disabled": false,
+              "displayName": "管理员",
+              "id": 1
+            },
+            "progress": 10,
+            "risk": {
+              "daysLeft": 10,
+              "level": "slipping",
+              "reason": "时间已过 67% 但进度只有 10%",
+              "timeProgress": 67
+            },
+            "startDate": "2026-11-14",
+            "status": "active",
+            "tags": [],
+            "updatedAt": "2026-12-04T08:00:00+07:00",
+            "version": 1
+          },
+          {
+            "dueDate": "2026-12-10",
+            "groupId": 1,
+            "id": 5,
+            "memberIds": [
+              1
+            ],
+            "name": "Soon E",
+            "openTaskCount": 0,
+            "owner": {
+              "disabled": false,
+              "displayName": "管理员",
+              "id": 1
+            },
+            "progress": 60,
+            "risk": {
+              "daysLeft": 6,
+              "level": "soon",
+              "reason": "还剩 6 天",
+              "timeProgress": 70
+            },
+            "startDate": "2026-11-20",
+            "status": "active",
+            "tags": [],
+            "updatedAt": "2026-12-04T08:00:00+07:00",
+            "version": 1
+          }
+        ],
+        "total": 5
+      },
+      "conclusion": {
+        "attention": 5,
+        "avgProgress": 33,
+        "danger": 3,
+        "dueThisWeek": 1,
+        "kind": "overdue",
+        "overdue": 1,
+        "total": 12
+      },
+      "dueThisWeek": [
+        {
+          "dueDate": "2026-12-04",
+          "groupId": 1,
+          "id": 3,
+          "memberIds": [
+            1
+          ],
+          "name": "Urgent C",
+          "openTaskCount": 1,
+          "owner": {
+            "disabled": false,
+            "displayName": "管理员",
+            "id": 1
+          },
+          "progress": 70,
+          "risk": {
+            "daysLeft": 0,
+            "level": "urgent",
+            "reason": "今天到期",
+            "timeProgress": 100
+          },
+          "startDate": "2026-11-30",
+          "status": "active",
+          "tags": [],
+          "updatedAt": "2026-12-04T08:00:00+07:00",
+          "version": 1
+        }
+      ],
+      "kpis": {
+        "activeProjects": 8,
+        "attentionProjects": 5,
+        "avgProgress": 33,
+        "blockedProjects": 1,
+        "dangerProjects": 3,
+        "dueThisWeekProjects": 1,
+        "myDueTodayTasks": 1,
+        "myOpenTasks": 4,
+        "myOverdueTasks": 1,
+        "overdueTaskProjects": 2,
+        "overdueTasks": 2,
+        "totalProjects": 12,
+        "watchProjects": 2
+      },
+      "myTasks": [
+        {
+          "assignee": {
+            "disabled": false,
+            "displayName": "管理员",
+            "id": 1
+          },
+          "assigneeInProject": true,
+          "completedAt": null,
+          "completedBy": null,
+          "createdAt": "2026-12-04T08:00:00+07:00",
+          "createdBy": {
+            "disabled": false,
+            "displayName": "管理员",
+            "id": 1
+          },
+          "description": null,
+          "dueDate": "2026-12-02",
+          "id": 1,
+          "priority": "medium",
+          "project": {
+            "groupId": 1,
+            "id": 1,
+            "name": "Overdue A"
+          },
+          "projectId": 1,
+          "status": "todo",
+          "title": "Mine Overdue",
+          "updatedAt": "2026-12-04T08:00:00+07:00",
+          "updatedBy": {
+            "disabled": false,
+            "displayName": "管理员",
+            "id": 1
+          },
+          "version": 1
+        },
+        {
+          "assignee": {
+            "disabled": false,
+            "displayName": "管理员",
+            "id": 1
+          },
+          "assigneeInProject": true,
+          "completedAt": null,
+          "completedBy": null,
+          "createdAt": "2026-12-04T08:00:00+07:00",
+          "createdBy": {
+            "disabled": false,
+            "displayName": "管理员",
+            "id": 1
+          },
+          "description": null,
+          "dueDate": "2026-12-04",
+          "id": 2,
+          "priority": "medium",
+          "project": {
+            "groupId": 1,
+            "id": 3,
+            "name": "Urgent C"
+          },
+          "projectId": 3,
+          "status": "doing",
+          "title": "Mine Today",
+          "updatedAt": "2026-12-04T08:00:00+07:00",
+          "updatedBy": {
+            "disabled": false,
+            "displayName": "管理员",
+            "id": 1
+          },
+          "version": 1
+        }
+      ],
+      "today": "2026-12-04",
+      "weekEnd": "2026-12-06",
+      "weekStart": "2026-11-30"
+    },
+    "status": 200
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "name": "login-failed-401",
+  "given": "initialized",
+  "request": {
+    "method": "POST",
+    "path": "/api/auth/login",
+    "headers": {
+      "Origin": "http://example.com"
+    },
+    "body": {
+      "username": "admin",
+      "password": "wrong-password"
+    }
+  },
+  "response": {
+    "status": 401,
+    "body": {
+      "error": {
+        "code": "LOGIN_FAILED",
+        "message": "用户名或密码错误",
+        "traceId": "ignored"
+      }
+    }
+  },
+  "ignore": ["error.traceId"]
+}

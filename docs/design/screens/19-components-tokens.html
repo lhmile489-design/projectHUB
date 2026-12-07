@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>19 组件与令牌汇总页（微交互版） - ProjectHub 局域网版设计稿</title>
+  <link rel="stylesheet" href="../tokens.css" />
+  <link rel="stylesheet" href="../design-system.css" />
+</head>
+<body>
+  <div class="screen-stage">
+    <div class="artboard-caption">
+      <div class="row gap-2">
+        <span class="mono weight-semibold text-primary">19</span>
+        <span class="weight-medium text-primary">组件与令牌汇总页（微交互版）</span>
+        <span class="tag">DESIGN.md v0.2 第3–5节</span>
+      </div>
+      <div class="row gap-3">
+        <span class="mono">1440 × Auto（画板汇总页）</span>
+        <a href="../index.html">返回设计总览</a>
+      </div>
+    </div>
+    <div class="artboard artboard--sheet">
+      
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/><path d="M8 10v4"/><path d="M12 10v2"/><path d="M16 10v6"/></svg></span>
+          <span class="brand-name">组件与设计令牌汇总页（Micro-interactions · 16 号风格）</span>
+          <span class="brand-tag">DESIGN.md v0.2 视觉与微交互基准</span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span class="mono text-12 text-secondary">50–100ms 瞬时响应 · 96% 按压回弹 · 弹簧开关 · 三态提交按钮</span>
+      </div>
+    </header>
+
+    <main class="sheet-container">
+      <!-- 0. Live Micro-Interaction Playground Bar -->
+      <section class="sheet-section" aria-labelledby="ds-live-h">
+        <div class="row-between">
+          <h2 id="ds-live-h" class="text-16 weight-bold">0. 实时微交互体验台（可直接点击测试手感）</h2>
+          <span class="design-note">70ms 按压 · 220ms 弹簧曲线 · 加载→成功三态</span>
+        </div>
+        <div class="row-wrap gap-5">
+          <button type="button" class="btn btn--primary">点击体验「加载 → 变绿对勾」</button>
+          <label class="switch-wrap">
+            <button type="button" role="switch" aria-checked="true" class="switch-btn"><span class="switch-knob"></span></button>
+            <span>弹簧开关（过冲回弹）</span>
+          </label>
+          <div class="row gap-2">
+            <button type="button" class="checkbox checkbox--checked" aria-label="演示任务复选框"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button>
+            <span class="text-13 weight-medium">点击复选框体验弹出对勾</span>
+          </div>
+          <div class="conn-status" role="status">
+            <span class="conn-dot" aria-hidden="true"></span>
+            <span>SSE 在线脉冲指示</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 1. Color Swatches & Typography Scale -->
+      <section class="sheet-section" aria-labelledby="ds-color-h">
+        <div class="row-between">
+          <h2 id="ds-color-h" class="text-16 weight-bold">1. 配色板（云灰底 + 交互蓝 + 语义反馈三色）与字体阶梯</h2>
+          <span class="tag">tokens.css · WCAG AA ≥ 4.5:1</span>
+        </div>
+
+        <div class="swatch-grid">
+          <div class="swatch-card"><div class="swatch-chip swatch-canvas"><span>#F6F7FB</span></div><div class="p-3 text-12"><strong>--color-canvas</strong><br/><span class="text-muted">云灰页面底</span></div></div>
+          <div class="swatch-card"><div class="swatch-chip swatch-surface"><span>#FFFFFF</span></div><div class="p-3 text-12"><strong>--color-surface</strong><br/><span class="text-muted">纯白悬浮卡片</span></div></div>
+          <div class="swatch-card"><div class="swatch-chip swatch-subtle"><span>#EEF0F7</span></div><div class="p-3 text-12"><strong>--color-subtle</strong><br/><span class="text-muted">侧栏/表头/分区头</span></div></div>
+          <div class="swatch-card"><div class="swatch-chip swatch-border"><span>#E2E5F0</span></div><div class="p-3 text-12"><strong>--color-border</strong><br/><span class="text-muted">1px 容器细边</span></div></div>
+          <div class="swatch-card"><div class="swatch-chip swatch-border-strong"><span>#CBD0E1</span></div><div class="p-3 text-12"><strong>--color-border-strong</strong><br/><span class="text-muted">1.5px 控件边框</span></div></div>
+
+          <div class="swatch-card"><div class="swatch-chip swatch-text"><span>#1B1F2E</span><span>15.3:1</span></div><div class="p-3 text-12"><strong>--color-text</strong><br/><span class="text-muted">主要墨黑文字</span></div></div>
+          <div class="swatch-card"><div class="swatch-chip swatch-text-sec"><span>#4C5265</span><span>6.83:1</span></div><div class="p-3 text-12"><strong>--color-text-secondary</strong><br/><span class="text-muted">次要文字/表头</span></div></div>
+          <div class="swatch-card"><div class="swatch-chip swatch-text-muted"><span>#5B6278</span><span>5.33:1</span></div><div class="p-3 text-12"><strong>--color-text-muted</strong><br/><span class="text-muted">元信息最低下限</span></div></div>
+          <div class="swatch-card"><div class="swatch-chip swatch-accent"><span>#2563EB</span><span>5.17:1</span></div><div class="p-3 text-12"><strong>--color-accent</strong><br/><span class="text-muted">主交互蓝</span></div></div>
+          <div class="swatch-card"><div class="swatch-chip swatch-accent-soft"><span>#E0E7FF</span><span>8.06:1</span></div><div class="p-3 text-12"><strong>--color-accent-soft</strong><br/><span class="text-muted">选中/更新高亮底</span></div></div>
+
+          <div class="swatch-card"><div class="swatch-chip swatch-danger"><span>#DC2626</span><span>4.83:1</span></div><div class="p-3 text-12"><strong>--color-danger</strong><br/><span class="text-muted">危险按钮 / #EF4444 状态</span></div></div>
+          <div class="swatch-card"><div class="swatch-chip swatch-danger-soft"><span>#FEE2E2</span><span>5.30:1</span></div><div class="p-3 text-12"><strong>--color-danger-soft</strong><br/><span class="text-muted">配 #B91C1C 错误红字</span></div></div>
+          <div class="swatch-card"><div class="swatch-chip swatch-warn-soft"><span>#FEF3C7</span><span>6.37:1</span></div><div class="p-3 text-12"><strong>--color-warn + soft</strong><br/><span class="text-muted">#92400E 警示琥珀</span></div></div>
+          <div class="swatch-card"><div class="swatch-chip swatch-ok"><span>#15803D</span><span>5.02:1</span></div><div class="p-3 text-12"><strong>--color-ok + #22C55E</strong><br/><span class="text-muted">#DCFCE7 成功绿底</span></div></div>
+          <div class="swatch-card"><div class="swatch-chip swatch-neutral-soft"><span>#EBEEF5</span><span>6.69:1</span></div><div class="p-3 text-12"><strong>--color-neutral + soft</strong><br/><span class="text-muted">未排期/已完成中性</span></div></div>
+        </div>
+
+        <div class="row-wrap gap-2">
+          <span class="text-12 text-secondary weight-semibold">分组循环色标（仅作归类，不表达风险）：</span>
+          <span class="badge swatch-group-1">1 #2563EB</span>
+          <span class="badge swatch-group-2">2 #0D9488</span>
+          <span class="badge swatch-group-3">3 #D97706</span>
+          <span class="badge swatch-group-4">4 #7C3AED</span>
+          <span class="badge swatch-group-5">5 #E11D48</span>
+          <span class="badge swatch-group-6">6 #475569</span>
+        </div>
+
+        <div class="card p-4 sheet-grid-2">
+          <div class="col gap-1">
+            <span class="text-12 text-muted">标题展示字体：Manrope 700 / 800 + PingFang SC / Microsoft YaHei</span>
+            <span class="text-32 weight-extrabold display-font">32/40 KPI 大数字 36%</span>
+            <span class="text-24 weight-bold display-font">24/32 一级展示标题示例</span>
+            <span class="text-20 weight-bold display-font">20/28 页面标题与抽屉标题</span>
+            <span class="text-16 weight-bold display-font">16/24 弹窗与面板标题</span>
+          </div>
+          <div class="col gap-1">
+            <span class="text-12 text-muted">正文 Inter 400–600 · 数字日期 JetBrains Mono（tabular-nums 纵向对齐）</span>
+            <span class="text-14">14/22 默认正文：每 100 毫秒都值得设计，让协作状态清晰可感</span>
+            <span class="text-13 text-secondary">13/20 表格正文、表单标签与按钮文案</span>
+            <span class="text-12 text-muted mono">12/18 元信息与等宽数字：2026-12-04 · 100% / 55% / 08%</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Button Matrix (4 Variants x 5 States + Sizes) -->
+      <section class="sheet-section" aria-labelledby="ds-btn-h">
+        <div class="row-between">
+          <h2 id="ds-btn-h" class="text-16 weight-bold">2. 按钮矩阵（主要 / 次要 / 幽灵 / 危险 × 默认 / 悬停抬升 / 3px 聚焦 / 禁用 / 加载）</h2>
+          <span class="tag">控件高 30 / 36 · 圆角 10px · :active 96% 回弹</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" aria-label="按钮状态矩阵">
+            <thead>
+              <tr>
+                <th>变体</th>
+                <th>默认 (36px)</th>
+                <th>悬停 (-1px 抬升)</th>
+                <th>聚焦 (3px 外环)</th>
+                <th>禁用 (45% Opacity)</th>
+                <th>加载旋转态</th>
+                <th>小尺寸 (30px)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="weight-semibold">主要按钮</td>
+                <td><button type="button" class="btn btn--primary"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg><span>新建项目</span></button></td>
+                <td><button type="button" class="btn btn--primary is-hover"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg><span>新建项目</span></button></td>
+                <td><button type="button" class="btn btn--primary is-focused"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg><span>新建项目</span></button></td>
+                <td><button type="button" class="btn btn--primary is-disabled" disabled>新建项目</button></td>
+                <td><button type="button" class="btn btn--primary is-loading" aria-label="加载中">保存中</button></td>
+                <td><button type="button" class="btn btn--primary btn--sm">新建任务</button></td>
+              </tr>
+              <tr>
+                <td class="weight-semibold">次要按钮</td>
+                <td><button type="button" class="btn btn--secondary">编辑项目</button></td>
+                <td><button type="button" class="btn btn--secondary is-hover">编辑项目</button></td>
+                <td><button type="button" class="btn btn--secondary is-focused">编辑项目</button></td>
+                <td><button type="button" class="btn btn--secondary is-disabled" disabled>编辑项目</button></td>
+                <td><button type="button" class="btn btn--secondary is-disabled" disabled><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg><span>核实中…</span></button></td>
+                <td><button type="button" class="btn btn--secondary btn--sm">导出备份</button></td>
+              </tr>
+              <tr>
+                <td class="weight-semibold">幽灵按钮</td>
+                <td><button type="button" class="btn btn--ghost">清除筛选</button></td>
+                <td><button type="button" class="btn btn--ghost is-hover">清除筛选</button></td>
+                <td><button type="button" class="btn btn--ghost is-focused">清除筛选</button></td>
+                <td><button type="button" class="btn btn--ghost is-disabled" disabled>清除筛选</button></td>
+                <td><button type="button" class="btn btn--ghost is-disabled" disabled><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg><span>刷新中</span></button></td>
+                <td><button type="button" class="btn btn--ghost btn--sm">取消</button></td>
+              </tr>
+              <tr>
+                <td class="weight-semibold">危险按钮</td>
+                <td><button type="button" class="btn btn--danger">彻底删除</button></td>
+                <td><button type="button" class="btn btn--danger is-hover">彻底删除</button></td>
+                <td><button type="button" class="btn btn--danger is-focused">彻底删除</button></td>
+                <td><button type="button" class="btn btn--danger is-disabled" disabled>彻底删除</button></td>
+                <td><button type="button" class="btn btn--danger is-loading" aria-label="删除中">删除中</button></td>
+                <td><button type="button" class="btn btn--danger btn--sm">停用账号</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 3. Form Inputs (Default / Focus / Success / Error / Readonly) & Badges -->
+      <section class="sheet-section" aria-labelledby="ds-form-h">
+        <div class="row-between">
+          <h2 id="ds-form-h" class="text-16 weight-bold">3. 表单双通道反馈态（成功绿 / 错误红 / 聚焦 / 只读）与徽标全集</h2>
+          <span class="tag">1.5px 边框 · 颜色+图标双通道</span>
+        </div>
+
+        <div class="sheet-grid-4">
+          <div class="form-field">
+            <label class="form-label" for="ds-in-1">校验通过态 (Success)</label>
+            <input id="ds-in-1" class="input input--success" type="text" value="统一配置中心鉴权改造" />
+            <div class="field-success"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>项目名称可用</span></div>
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="ds-in-2">聚焦态 (3px Focus Ring)</label>
+            <input id="ds-in-2" class="input is-focused" type="text" value="数据中台订单域接入" />
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="ds-in-3">错误态 (Error)</label>
+            <input id="ds-in-3" class="input input--error" type="text" value="订单结算服务重构" aria-invalid="true" aria-describedby="ds-err-msg" />
+            <div id="ds-err-msg" class="field-error"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span>已有同名项目</span></div>
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="ds-in-4">只读态 (Read-only)</label>
+            <input id="ds-in-4" class="input input--readonly mono" type="text" value="lisi" readonly />
+          </div>
+        </div>
+
+        <div class="card p-4 col gap-3">
+          <div class="row-wrap gap-2">
+            <span class="text-12 text-secondary weight-semibold">8 种时间风险徽标（图标 + 文字双通道）：</span>
+            <span class="badge badge--danger"><span class="risk-dot-solid" aria-hidden="true"></span><span>已逾期</span></span>
+            <span class="badge badge--danger"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></svg><span>阻塞</span></span>
+            <span class="badge badge--danger"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6v6l4 2"/><path d="M16 21.16a10 10 0 1 1 5-8.66"/><path d="M20 15v4"/><path d="M20 21h.01"/></svg><span>紧急</span></span>
+            <span class="badge badge--warn"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 17 13.5 8.5 8.5 13.5 2 7"/><polyline points="16 17 22 17 22 11"/></svg><span>进度风险</span></span>
+            <span class="badge badge--warn"><span class="risk-dot-hollow" aria-hidden="true"></span><span>临近</span></span>
+            <span class="badge badge--neutral"><span class="risk-dot-dashed" aria-hidden="true"></span><span>未排期</span></span>
+            <span class="badge badge--ok"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>正常</span></span>
+            <span class="badge badge--neutral"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 7 17l-5-5"/><path d="m22 10-7.5 7.5L13 16"/></svg><span>已完成</span></span>
+          </div>
+          <div class="row-wrap gap-2">
+            <span class="text-12 text-secondary weight-semibold">5 种项目状态：</span>
+            <span class="badge badge--info">进行中</span>
+            <span class="badge badge--neutral">待启动</span>
+            <span class="badge badge--danger">阻塞</span>
+            <span class="badge badge--warn">暂停</span>
+            <span class="badge badge--ok">已完成</span>
+            <span class="text-12 text-secondary weight-semibold">3 种任务状态：</span>
+            <span class="badge badge--neutral">待办</span>
+            <span class="badge badge--info">进行中</span>
+            <span class="badge badge--ok">已完成</span>
+            <span class="text-12 text-secondary weight-semibold">3 种优先级：</span>
+            <span class="badge badge--prio badge--prio-high"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 11-5-5-5 5"/><path d="m17 18-5-5-5 5"/></svg><span>优先级·高</span></span>
+            <span class="badge badge--prio badge--prio-mid"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg><span>优先级·中</span></span>
+            <span class="badge badge--prio badge--prio-low"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><span>优先级·低</span></span>
+            <span class="text-12 text-secondary weight-semibold">4 种进展类型：</span>
+            <span class="badge badge--info">进展</span>
+            <span class="badge badge--danger">阻塞</span>
+            <span class="badge badge--warn">决策</span>
+            <span class="badge badge--neutral">记录</span>
+          </div>
+          <div class="row-wrap gap-4">
+            <span class="text-12 text-secondary weight-semibold">头像（26 / 34 + 停用删除线）：</span>
+            <span class="user-chip"><span class="avatar avatar--md avatar--1" title="张三">张</span><span class="truncate">张三</span></span>
+            <span class="user-chip"><span class="avatar avatar--2" title="李四">李</span><span class="truncate">李四</span></span>
+            <span class="user-chip"><span class="avatar avatar--3" title="王五">王</span><span class="truncate">王五</span></span>
+            <span class="user-chip"><span class="avatar avatar--4" title="赵敏">赵</span><span class="truncate">赵敏</span></span>
+            <span class="user-chip"><span class="avatar avatar--5" title="陈晨">陈</span><span class="truncate">陈晨</span></span>
+            <span class="user-chip"><span class="avatar avatar--disabled" title="周宇（已停用）">周</span><span class="user-name--disabled truncate">周宇</span><span class="text-12 text-muted">（已停用）</span></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Composite Components -->
+      <section class="sheet-section" aria-labelledby="ds-comp-h">
+        <div class="row-between">
+          <h2 id="ds-comp-h" class="text-16 weight-bold">4. 复合业务组件：KPI 卡、看板项目卡、8px 语义进度条</h2>
+          <span class="tag">圆角 14px · 悬停 -2px 抬升 + 蓝边高亮</span>
+        </div>
+        <div class="sheet-grid-3">
+          <div class="card card--interactive kpi-card">
+            <span class="kpi-label">需关注项目（悬停体验抬升）</span>
+            <span class="kpi-value kpi-value--danger">5</span>
+            <span class="kpi-note">3 个危险需马上处理 · 2 个关注</span>
+          </div>
+          
+    <article class="card card--interactive project-card" tabindex="0" aria-label="订单结算服务重构">
+      <div class="project-card-top">
+        <h4 class="project-card-title truncate" title="订单结算服务重构">订单结算服务重构</h4>
+        <span class="badge badge--danger"><span class="risk-dot-solid" aria-hidden="true"></span><span>已逾期</span></span>
+      </div>
+      <div class="project-card-owner">
+        <span class="user-chip"><span class="avatar avatar--1" title="张三">张</span><span class="truncate">张三</span></span>
+        <span class="badge badge--info">进行中</span>
+      </div>
+      <div class="progress-row" aria-label="进度 55%">
+        <div class="progress-track">
+          <div class="progress-fill progress-fill--danger w-pct-55"></div>
+        </div>
+        <span class="progress-num">55%</span>
+      </div>
+      <div class="project-card-footer">
+        <span class="mono text-danger weight-medium">12-02 周三 · 已逾期 2 天</span>
+        <span class="row gap-1 mono"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="m9 12 2 2 4-4"/></svg><span>未完成 3</span></span>
+      </div>
+    </article>
+          <div class="card p-4 col gap-3">
+            <span class="text-12 text-secondary weight-semibold">进度条（高 8px，填充色跟随风险色调）：</span>
+            <div class="progress-row"><span class="text-12 w-pct-25">错误红</span><div class="progress-track"><div class="progress-fill progress-fill--danger w-pct-55"></div></div><span class="progress-num">55%</span></div>
+            <div class="progress-row"><span class="text-12 w-pct-25">警示琥珀</span><div class="progress-track"><div class="progress-fill progress-fill--warn w-pct-60"></div></div><span class="progress-num">60%</span></div>
+            <div class="progress-row"><span class="text-12 w-pct-25">成功绿</span><div class="progress-track"><div class="progress-fill progress-fill--ok w-pct-40"></div></div><span class="progress-num">40%</span></div>
+            <div class="progress-row"><span class="text-12 w-pct-25">中性</span><div class="progress-track"><div class="progress-fill progress-fill--neutral w-pct-100"></div></div><span class="progress-num">100%</span></div>
+          </div>
+        </div>
+      </section>
+    </main>
+    </div>
+  </div>
+  <script src="../ui-preview.js"></script>
+</body>
+</html>

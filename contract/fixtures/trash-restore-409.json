@@ -1,0 +1,22 @@
+{
+  "name": "trash-restore-409",
+  "given": "admin-project-trashed-conflict",
+  "request": {
+    "method": "POST",
+    "path": "/api/trash/1/restore",
+    "headers": { "Origin": "http://example.com" },
+    "body": {}
+  },
+  "response": {
+    "status": 409,
+    "body": {
+      "error": {
+        "code": "NAME_TAKEN",
+        "message": "已有同名项目",
+        "details": { "field": "name" },
+        "traceId": "ignored"
+      }
+    }
+  },
+  "ignore": ["error.traceId"]
+}

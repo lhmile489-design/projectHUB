@@ -1,0 +1,22 @@
+{
+  "name": "log-create-201",
+  "given": "admin-project",
+  "request": {
+    "method": "POST",
+    "path": "/api/projects/1/logs",
+    "headers": { "Origin": "http://example.com" },
+    "body": { "requestId": "44444444-4444-4444-8444-444444444444", "kind": "blocker", "body": "测试进展" }
+  },
+  "response": {
+    "status": 201,
+    "body": {
+      "id": 1,
+      "projectId": 1,
+      "kind": "blocker",
+      "body": "测试进展",
+      "author": { "id": 1, "displayName": "管理员", "disabled": false },
+      "createdAt": "ignored"
+    }
+  },
+  "ignore": ["createdAt"]
+}

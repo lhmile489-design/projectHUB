@@ -1,0 +1,37 @@
+{
+  "name": "projects-list-200",
+  "given": "admin-project",
+  "request": { "method": "GET", "path": "/api/projects" },
+  "response": {
+    "status": 200,
+    "body": {
+      "today": "ignored",
+      "weekStart": "ignored",
+      "weekEnd": "ignored",
+      "items": [
+        {
+          "id": 1,
+          "name": "测试项目",
+          "groupId": 1,
+          "status": "active",
+          "progress": 0,
+          "startDate": null,
+          "dueDate": null,
+          "owner": { "id": 1, "displayName": "管理员", "disabled": false },
+          "memberIds": [1],
+          "tags": [],
+          "openTaskCount": 0,
+          "risk": {
+            "level": "unscheduled",
+            "reason": "未设置截止日期",
+            "daysLeft": null,
+            "timeProgress": null
+          },
+          "updatedAt": "ignored",
+          "version": 1
+        }
+      ]
+    }
+  },
+  "ignore": ["today", "weekStart", "weekEnd", "items.0.updatedAt"]
+}

@@ -1,0 +1,15 @@
+node_modules/
+/dist/
+/build/
+/.mygo/
+/.playwright-mcp/
+/data/
+test-results/
+*.sqlite
+*.sqlite-*
+mygo_windows_*.syso
+sse.log
+docs/demo/
+spikes/
+.claude/
+.agents/

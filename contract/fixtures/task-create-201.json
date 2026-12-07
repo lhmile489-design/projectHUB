@@ -1,0 +1,32 @@
+{
+  "name": "task-create-201",
+  "given": "admin-project",
+  "request": {
+    "method": "POST",
+    "path": "/api/projects/1/tasks",
+    "headers": { "Origin": "http://example.com" },
+    "body": { "requestId": "33333333-3333-4333-8333-333333333333", "title": "测试任务" }
+  },
+  "response": {
+    "status": 201,
+    "body": {
+      "id": 1,
+      "projectId": 1,
+      "title": "测试任务",
+      "description": null,
+      "assignee": null,
+      "assigneeInProject": true,
+      "dueDate": null,
+      "priority": "medium",
+      "status": "todo",
+      "completedAt": null,
+      "completedBy": null,
+      "createdBy": { "id": 1, "displayName": "管理员", "disabled": false },
+      "updatedBy": { "id": 1, "displayName": "管理员", "disabled": false },
+      "createdAt": "ignored",
+      "updatedAt": "ignored",
+      "version": 1
+    }
+  },
+  "ignore": ["createdAt", "updatedAt"]
+}

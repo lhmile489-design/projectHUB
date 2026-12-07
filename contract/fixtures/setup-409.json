@@ -1,0 +1,29 @@
+{
+  "name": "setup-409",
+  "given": "initialized",
+  "request": {
+    "method": "POST",
+    "path": "/api/setup",
+    "headers": {
+      "Origin": "http://example.com"
+    },
+    "body": {
+      "requestId": "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+      "teamName": "另一个团队",
+      "username": "another",
+      "displayName": "另一位管理员",
+      "password": "$TEST_PASSWORD"
+    }
+  },
+  "response": {
+    "status": 409,
+    "body": {
+      "error": {
+        "code": "ALREADY_INITIALIZED",
+        "message": "工作区已被初始化，请登录",
+        "traceId": "ignored"
+      }
+    }
+  },
+  "ignore": ["error.traceId"]
+}

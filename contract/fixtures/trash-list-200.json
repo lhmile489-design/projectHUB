@@ -1,0 +1,26 @@
+{
+  "name": "trash-list-200",
+  "given": "admin-project-trashed",
+  "now": "2026-12-07T10:00:00+08:00",
+  "request": { "method": "GET", "path": "/api/trash" },
+  "response": {
+    "status": 200,
+    "body": {
+      "items": [
+        {
+          "id": 1,
+          "name": "测试项目",
+          "group": { "id": 1, "name": "公司项目" },
+          "owner": { "id": 1, "displayName": "管理员", "disabled": false },
+          "trashedBy": { "id": 1, "displayName": "管理员", "disabled": false },
+          "trashedAt": "ignored",
+          "purgeOn": "2026-12-31",
+          "daysLeft": 24,
+          "canRestore": true,
+          "canPurge": true
+        }
+      ]
+    }
+  },
+  "ignore": ["items.0.trashedAt"]
+}

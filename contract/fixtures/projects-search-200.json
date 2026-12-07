@@ -1,0 +1,15 @@
+{
+  "name": "projects-search-200",
+  "given": "m4-sample",
+  "now": "2026-12-04T09:00:00+08:00",
+  "request": {
+    "method": "GET",
+    "path": "/api/projects/search?q=Overdue"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "ids": [1, 2]
+    }
+  }
+}

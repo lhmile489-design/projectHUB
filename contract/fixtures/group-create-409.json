@@ -1,0 +1,22 @@
+{
+  "name": "group-create-409",
+  "given": "admin-session",
+  "request": {
+    "method": "POST",
+    "path": "/api/groups",
+    "headers": { "Origin": "http://example.com" },
+    "body": { "requestId": "33333333-3333-4333-8333-333333333333", "name": "公司项目" }
+  },
+  "response": {
+    "status": 409,
+    "body": {
+      "error": {
+        "code": "NAME_TAKEN",
+        "message": "该分组名已被使用",
+        "details": { "field": "name" },
+        "traceId": "ignored"
+      }
+    }
+  },
+  "ignore": ["error.traceId"]
+}

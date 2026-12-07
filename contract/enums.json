@@ -1,0 +1,10 @@
+{
+  "role": ["admin", "member"],
+  "projectStatus": ["active", "pending", "blocked", "paused", "done"],
+  "taskStatus": ["todo", "doing", "done"],
+  "priority": ["high", "medium", "low"],
+  "logKind": ["note", "progress", "blocker", "decision"],
+  "riskLevel": ["done", "overdue", "blocked", "unscheduled", "urgent", "slipping", "soon", "normal"],
+  "backupKind": ["auto", "manual"],
+  "backupStatus": ["ok", "failed"]
+}

@@ -1,0 +1,27 @@
+{
+  "name": "bootstrap-admin",
+  "given": "admin-session",
+  "request": {
+    "method": "GET",
+    "path": "/api/bootstrap"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "initialized": true,
+      "teamName": "测试团队",
+      "today": "ignored",
+      "weekStart": "ignored",
+      "weekEnd": "ignored",
+      "user": {
+        "id": 1,
+        "username": "admin",
+        "displayName": "管理员",
+        "role": "admin",
+        "mustChangePassword": false,
+        "version": 1
+      }
+    }
+  },
+  "ignore": ["today", "weekStart", "weekEnd"]
+}

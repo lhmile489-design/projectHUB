@@ -1,0 +1,17 @@
+{
+  "name": "health-ok",
+  "request": {
+    "method": "GET",
+    "path": "/api/health"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "status": "ok",
+      "version": "dev",
+      "db": "ok",
+      "lastBackupAt": null
+    }
+  },
+  "ignore": ["version"]
+}
