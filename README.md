@@ -4,7 +4,7 @@
 
 项目地址：<https://github.com/lhmile489-design/projectHUB>
 
-> 状态（2026-12-07）：**P0 1.0.0 已上线确认（B56）**。M7-01/M7-02/M7-04 完成；M7-03 本机部署部分完成，剩余验证由用户跳过（B55），缺口见[发布清单](docs/发布清单.md)；M8 暂不启动。
+> 状态（2026-12-07）：**P0 1.0.1 已上线（B56，补丁 B57）**。M7-01/M7-02/M7-04 完成；M7-03 本机部署部分完成，剩余验证由用户跳过（B55），缺口见[发布清单](docs/发布清单.md)；M8 暂不启动。
 
 ## 使用与部署
 
@@ -59,7 +59,7 @@ bun install
 | `bun run build:check` | 前端构建 + `go build -tags release` | M0-07 已验证 |
 | `bun run audit` | govulncheck + npm audit（生产依赖） | M0-07：0 漏洞 |
 | `bun run perf` | 规模数据 + G06 性能测量（总览、写 p95、推送 p95、他人变更可见） | M7-02：PASS；总览 184–374ms、写 p95 75ms、推送 p95 245ms、可见 max557ms |
-| `bun run build` | `mygo build` 生成安装包 | M7-02：1.0.0，exe 15,644,672 bytes + NSIS 5,950,080 bytes |
+| `bun run build` | `mygo build` 生成安装包 | 1.0.1：exe 15,631,872 bytes + NSIS 5,946,035 bytes |
 
 前端工具建议使用 Node 26.14.0（本机已安装）。TypeScript 使用 6.0.3：mygo 模板默认 `^7`，但 typescript-eslint 8.74.0 不支持 TypeScript 7，用户已于 2026-12-04 同意降级（见 `docs/plans/PLAN-M0.md` B4）。
 
@@ -176,6 +176,13 @@ bun run dev:web
 - 1.0.0 产物：`build/windows-amd64/ProjectHub.exe` 15,644,672 bytes；`projecthub-setup-1.0.0-amd64.exe` 5,950,080 bytes；SHA-256 见[发布清单](docs/发布清单.md)。开发机 headless 冒烟 version=1.0.0、两标签“已连接”。
 - 三宽度截图与视觉走查见 [docs/reviews/m7-02](docs/reviews/m7-02/README.md)；M6 不可逆操作独立核对见 [docs/reviews/m6-a5](docs/reviews/m6-a5/README.md)（无阻断）。
 - D4：用户选择“先不提交，继续构建”（B52），未做 Git 提交/标签/推送。
+
+### 1.0.1 补丁（2026-12-08）
+
+- 修复项目看板卡片进度条不显示：`.progress-fill` 原为内联 `span`，`width`/`height` 不生效；CSS 增加 `display: block`。
+- E2E 增加“项目卡片进度填充宽度 > 0”断言；`bun run e2e` 58 passed（Edge/Chrome）。
+- 新产物：`ProjectHub.exe` 15,631,872 bytes，`projecthub-setup-1.0.1-amd64.exe` 5,946,035 bytes；SHA-256 见[发布清单](docs/发布清单.md)。
+- 本机已替换为 1.0.1，health `version=1.0.1`。
 
 ## M7-01 A5 遗留修复
 
@@ -322,10 +329,10 @@ bun run build
 产物：
 
 - `build/windows-amd64/ProjectHub.exe`（约 13.9 MB，已嵌入前端；`--headless` 无窗口）
-- `build/windows-amd64/projecthub-setup-1.0.0-amd64.exe`（5,950,080 bytes，NSIS，未签名）
+- `build/windows-amd64/projecthub-setup-1.0.1-amd64.exe`（5,946,035 bytes，NSIS，未签名）
 
-`bun run build` 通过 `scripts/build-release.mjs` 设置 `GOFLAGS=-tags=release` 与 `MYGO_LDFLAGS=-X main.version=1.0.0`；健康检查的 `version` 与 `mygo.config.ts` 一致。  
-部署与验收：[发布清单](docs/发布清单.md)；日常使用：[使用说明](docs/使用说明.md)。本机 1.0.0 已安装并注册 S4U 后台任务，第二台电脑可访问；M7-03 的 A/B 双向同步、非成员 403、停用即时失效、回收站恢复与重启场景尚未验证，详见[M7-03 记录](docs/reviews/m7-03/README.md)。
+`bun run build` 通过 `scripts/build-release.mjs` 设置 `GOFLAGS=-tags=release` 与 `MYGO_LDFLAGS=-X main.version=1.0.1`；健康检查的 `version` 与 `mygo.config.ts` 一致。  
+部署与验收：[发布清单](docs/发布清单.md)；日常使用：[使用说明](docs/使用说明.md)。本机 1.0.1 已安装；当前由桌面端在本机运行，第二台电脑可访问；M7-03 的 A/B 双向同步、非成员 403、停用即时失效、回收站恢复与重启场景尚未验证，详见[M7-03 记录](docs/reviews/m7-03/README.md)。
 
 ## 质量门禁（M0-07）
 
