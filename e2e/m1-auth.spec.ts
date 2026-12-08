@@ -804,6 +804,8 @@ test("M4-03 分组看板、筛选、视图切换与详情更新", async ({ page 
   await expect(page.locator(".project-card")).toHaveCount(1);
   await expect(page.locator(".kanban-section")).toHaveCount(1);
   await expect(page.getByRole("button", { name: "Overdue Project" })).toBeVisible();
+  const progressFill = page.locator(".project-card .progress-fill").first();
+  await expect.poll(async () => (await progressFill.boundingBox())?.width ?? 0).toBeGreaterThan(0);
 
   await page.getByRole("button", { name: "列表" }).click();
   await expect(page.locator(".project-table")).toBeVisible();

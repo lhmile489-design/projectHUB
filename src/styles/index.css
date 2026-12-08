@@ -1557,6 +1557,7 @@ body[data-connection="disconnected"] button[data-save="true"]:not(:disabled) {
 }
 
 .progress-track {
+  display: block;
   width: 90px;
   height: 8px;
   overflow: hidden;
@@ -1565,6 +1566,7 @@ body[data-connection="disconnected"] button[data-save="true"]:not(:disabled) {
 }
 
 .progress-fill {
+  display: block;
   height: 100%;
   border-radius: inherit;
   background: var(--color-accent);
