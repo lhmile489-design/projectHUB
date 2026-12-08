@@ -655,6 +655,22 @@ test("M4-01 总览 KPI、跳转、抽屉与完成任务", async ({ page }) => {
   }
   await expect(page.locator(".summary-strip-main")).toContainText("已逾期");
 
+  const myTasksPanel = page
+    .locator(".overview-panel")
+    .filter({ has: page.getByRole("heading", { name: /我的待办任务/ }) });
+  await expect(myTasksPanel).toBeVisible();
+  await myTasksPanel.getByRole("button", { name: "折叠我的待办任务" }).click();
+  await expect(myTasksPanel.getByRole("button", { name: "展开我的待办任务" })).toBeVisible();
+  await expect(myTasksPanel.locator("#overview-my-tasks-body")).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator('[data-ready="overview"]')).toBeVisible();
+  const collapsedPanel = page
+    .locator(".overview-panel")
+    .filter({ has: page.getByRole("heading", { name: /我的待办任务/ }) });
+  await expect(collapsedPanel.getByRole("button", { name: "展开我的待办任务" })).toBeVisible();
+  await collapsedPanel.getByRole("button", { name: "展开我的待办任务" }).click();
+  await expect(collapsedPanel.locator("#overview-my-tasks-body")).toHaveCount(1);
+
   const myKPI = page.locator(".overview-kpi").filter({ hasText: "我的未完成任务" });
   const before = Number(await myKPI.locator(".overview-kpi-value").innerText());
   expect(before).toBeGreaterThanOrEqual(2);

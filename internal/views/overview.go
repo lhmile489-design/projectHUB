@@ -5,6 +5,7 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	"sort"
 	"time"
 
 	"projecthub/internal/domain"
@@ -109,6 +110,12 @@ func (s *Service) Overview(ctx context.Context, actor Actor) (Overview, error) {
 		counts.DueToday = len(mine.Buckets.Today)
 		myTasks = append(myTasks, mine.Buckets.Overdue...)
 		myTasks = append(myTasks, mine.Buckets.Today...)
+		myTasks = append(myTasks, mine.Buckets.ThisWeek...)
+		myTasks = append(myTasks, mine.Buckets.Later...)
+		myTasks = append(myTasks, mine.Buckets.Unscheduled...)
+		sort.SliceStable(myTasks, func(i, j int) bool {
+			return domain.TaskLess(tasks.TaskSortKey(myTasks[i].Task), tasks.TaskSortKey(myTasks[j].Task))
+		})
 	}
 	numbers := domain.ComputeOverview(lite, counts, overdueTasks, overdueProjects, list.Today, list.WeekEnd)
 

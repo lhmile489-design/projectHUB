@@ -4,6 +4,7 @@ import {
   Ban,
   Check,
   CheckCheck,
+  ChevronDown,
   Circle,
   CircleAlert,
   Clock,
@@ -15,6 +16,7 @@ import { useState } from "react";
 import { Link, useSearchParams } from "react-router";
 
 import { ApiError, apiFetch } from "@/api/client";
+import { readMyTasksCollapsed, writeMyTasksCollapsed } from "@/app/overviewPreferences";
 import type {
   GroupListResponse,
   OverviewResponse,
@@ -163,6 +165,26 @@ export function OverviewPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [busyID, setBusyID] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [myTasksCollapsed, setMyTasksCollapsed] = useState(() => {
+    if (typeof window === "undefined") return false;
+    try {
+      return readMyTasksCollapsed(window.localStorage);
+    } catch {
+      return false;
+    }
+  });
+
+  function toggleMyTasks() {
+    setMyTasksCollapsed((current) => {
+      const next = !current;
+      try {
+        writeMyTasksCollapsed(window.localStorage, next);
+      } catch {
+        // 浏览器禁用存储时保持当前会话状态即可。
+      }
+      return next;
+    });
+  }
   const overview = useQuery<OverviewResponse>({
     queryKey: ["overview"],
     queryFn: () => apiFetch<OverviewResponse>("/api/overview"),
@@ -461,19 +483,30 @@ export function OverviewPage() {
           <section className="overview-panel" aria-labelledby="overview-my-tasks-title">
             <div className="overview-panel-header">
               <h2 id="overview-my-tasks-title" className="overview-panel-title">
-                我今天和已逾期的任务
-                <span className="overview-count overview-count--danger">
-                  {data.kpis.myOverdueTasks + data.kpis.myDueTodayTasks}
-                </span>
+                我的待办任务
+                <span className="overview-count">{data.kpis.myOpenTasks}</span>
               </h2>
-              <Link className="overview-panel-link" to="/my-tasks">
-                查看全部我的任务 ({data.kpis.myOpenTasks})
-              </Link>
+              <div className="overview-panel-actions">
+                <button
+                  type="button"
+                  className="overview-panel-toggle"
+                  aria-expanded={!myTasksCollapsed}
+                  aria-controls="overview-my-tasks-body"
+                  aria-label={myTasksCollapsed ? "展开我的待办任务" : "折叠我的待办任务"}
+                  onClick={toggleMyTasks}
+                >
+                  {myTasksCollapsed ? "展开" : "折叠"}
+                  <ChevronDown size={14} strokeWidth={1.75} aria-hidden="true" />
+                </button>
+                <Link className="overview-panel-link" to="/my-tasks">
+                  查看全部我的任务 ({data.kpis.myOpenTasks})
+                </Link>
+              </div>
             </div>
             {data.myTasks.length === 0 ? (
-              <div className="drawer-empty">今天没有到期或逾期的任务</div>
-            ) : (
-              <div className="task-list overview-task-list">
+              <div className="drawer-empty">当前没有待办任务</div>
+            ) : myTasksCollapsed ? null : (
+              <div id="overview-my-tasks-body" className="task-list overview-task-list">
                 {data.myTasks.map((task) => {
                   const due = dueText(task.dueDate, data.today);
                   return (

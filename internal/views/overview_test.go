@@ -179,15 +179,23 @@ func TestOverviewNumbersAndLists(t *testing.T) {
 	if len(result.DueThisWeek) != 1 || result.DueThisWeek[0].Name != "Urgent C" {
 		t.Fatalf("dueThisWeek = %#v", result.DueThisWeek)
 	}
-	if len(result.MyTasks) != 2 || result.MyTasks[0].Title != "Mine Overdue" || result.MyTasks[1].Title != "Mine Today" {
+	wantMyTasks := []string{"Mine Overdue", "Mine Today", "Mine Later", "Mine Unscheduled"}
+	if len(result.MyTasks) != len(wantMyTasks) {
 		t.Fatalf("myTasks = %#v", result.MyTasks)
+	}
+	for i, want := range wantMyTasks {
+		if result.MyTasks[i].Title != want {
+			t.Fatalf("myTasks[%d] = %q, want %q", i, result.MyTasks[i].Title, want)
+		}
 	}
 	mine, err := taskService.Mine(context.Background(), projectaccess.Actor{ID: 1}, "open")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(result.MyTasks) != len(mine.Buckets.Overdue)+len(mine.Buckets.Today) {
-		t.Fatalf("myTasks length = %d", len(result.MyTasks))
+	wantLen := len(mine.Buckets.Overdue) + len(mine.Buckets.Today) + len(mine.Buckets.ThisWeek) +
+		len(mine.Buckets.Later) + len(mine.Buckets.Unscheduled)
+	if len(result.MyTasks) != wantLen {
+		t.Fatalf("myTasks length = %d, want %d", len(result.MyTasks), wantLen)
 	}
 	if result.MyTasks[0].Project.ID != 1 || result.MyTasks[0].Project.Name != "Overdue A" {
 		t.Fatalf("my task project = %#v", result.MyTasks[0].Project)

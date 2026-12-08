@@ -316,7 +316,7 @@
 | `attention.items` | ProjectSummary[] | 需关注项目按 CR01 风险排序，最多 10 条 |
 | `attention.total` | number | 需关注总数（大于 10 时显示“查看全部”） |
 | `dueThisWeek` | ProjectSummary[] | 本周到期项目，风险排序 |
-| `myTasks` | TaskWithProject[] | 我今天到期和已逾期的未完成任务（见 TSK-05） |
+| `myTasks` | TaskWithProject[] | 我所有未完成任务，按截止日期升序、未排期最后（同 TSK-05 排序；见 F10） |
 
 “本周到期”是否包含已逾期项目：不包含（已逾期在需关注中体现；AC16 只计今天到本周日）。
 

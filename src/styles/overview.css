@@ -168,6 +168,37 @@ a.overview-kpi:focus-visible {
   text-underline-offset: 3px;
 }
 
+.overview-panel-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.overview-panel-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: var(--text-12);
+  cursor: pointer;
+}
+
+.overview-panel-toggle:hover {
+  color: var(--color-text-primary);
+}
+
+.overview-panel-toggle svg {
+  transition: transform 160ms ease;
+}
+
+.overview-panel-toggle[aria-expanded="false"] svg {
+  transform: rotate(-90deg);
+}
+
 .overview-count {
   display: inline-flex;
   min-width: 22px;
