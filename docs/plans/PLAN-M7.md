@@ -245,7 +245,7 @@ M7-03 由用户在部署机上执行，写代码 agent 提供命令、读取用�
 - 契约/文档：`contract/fixtures/overview-200.json` 的 `myTasks` 增加 `Mine Later` 与 `Mine Unscheduled`；`docs/API.md` VIEW-01、`docs/PRD.md` F10、`README.md` 总览节同步。
 - 测试：Go `internal/views` 断言 4 条任务顺序（Overdue → Today → Later → Unscheduled）且长度等于全部 open 桶；`src/app/overviewPreferences.test.ts` 3 项；E2E M4-01 增加折叠、刷新后保持、再次展开断言。
 - 实际结果：`go test ./internal/views ./internal/app -count=1` 127 passed / 2 packages；完整 Go 测试 298 passed / 18 packages；Vitest 98 passed / 7 files；`bun run e2e` 58 passed（3.4m）；typecheck/lint/format/encoding 465 通过。
-- 发布：用户 2026-12-08 确认构建 1.0.2 并替换本机；`bun run build` 生成 exe 15,635,456 bytes（SHA-256 `C56A4290…`）与安装包 5,947,028 bytes（SHA-256 `1E2715AB…`）；静默安装后 health `version=1.0.2`、`db=ok`。M7-03 验证缺口不因本补丁关闭。
+- 发布：用户 2026-12-08 确认构建 1.0.2 并替换本机；`bun run build` 生成 exe 15,635,456 bytes（SHA-256 `C56A4290…`）与安装包 5,947,028 bytes（SHA-256 `1E2715AB…`）；静默安装后 health `version=1.0.2`、`db=ok`。用户 2026-12-08 亲测通过；提交 `531234a` 已推送 `main`。M7-03 验证缺口不因本补丁关闭。
 
 
 ## 6. 验证、风险与回退
@@ -309,7 +309,7 @@ M7-03 由用户在部署机上执行，写代码 agent 提供命令、读取用�
 | B54 | 结束 M7-03 演练，用户稍后自测 | 2026-12-07 用户“结束演练，真实测试我会回头进行测试” | M7-03 暂停、不记为通过；保留服务、任务与测试数据；不重启 | M7-03 |
 | B55 | 跳过 M7-03 剩余验证，开始 M7-04 | 2026-12-07 用户“跳过，进行04任务” | M7-03 不记为通过；M7-04 可写交接文档；M7 最终验收需注明部署验证缺口 | M7-04 |
 | B56 | 确认 P0 上线；M8 暂不启动 | 2026-12-07 用户选择“确认上线（接受验证缺口）”“暂不启动 M8” | M7-03 缺口保留；M7-04 完成；M8 未放行 | M7-04 |
-| B58 | 发布 1.0.2 总览我的待办增强 | 2026-12-08 用户提出总览待办需求并确认构建 1.0.2 替换本机 | 只改总览任务范围/排序/折叠与 `myTasks` 契约语义；不动其他业务规则；M7-03 缺口仍保留 | 1.0.2 |
+| B58 | 发布 1.0.2 总览我的待办增强 | 2026-12-08 用户提出总览待办需求，确认构建 1.0.2 替换本机，测试通过并要求提交推送 | 只改总览任务范围/排序/折叠与 `myTasks` 契约语义；不动其他业务规则；M7-03 缺口仍保留 | 1.0.2 |
 | B57 | 发布 1.0.1 看板进度条补丁 | 2026-12-08 用户报告“进度 30% 但进度条没动”；用户确认构建 1.0.1 并替换本机 | 只修 `.progress-fill` 显示，不动业务语义；M7-03 缺口仍保留 | 1.0.1 |
 
 - 执行方式：一次只执行一个编号；每项完成后落盘、汇报、问亲测、等待。M7-01 完成后先由规划 agent 复验 A5，再由用户决定是否放行 M7-02。M7-03 的部署机操作由用户执行或逐条确认。
@@ -326,7 +326,7 @@ M7-03 由用户在部署机上执行，写代码 agent 提供命令、读取用�
 | 2026-12-06 | M7 计划 v0.1 完成，待确认 | 本文件、`docs/开发提示词-M7.md`、路线图、CLAUDE.md | 文档自查；对照 `mygo.config.ts`、`scripts/build-release.mjs`、`.gitignore`、发布清单、技术设计第 6、7、10 节、PRD AC01–AC28 | 不适用 | M7-01，未放行 |
 | 2026-12-06 | 用户确认 M7 计划 v0.1，第 7 节 D1–D10 按建议 | 本文件第 4、7、8、9 节；路线图第 2、4 节；提示词；CLAUDE.md | 文档自查 | 不适用 | M7-01，待用户放行 |
 | 2026-12-07 | M7-04 交接文档完成，待用户确认上线与 M8 | `docs/使用说明.md`、`docs/发布清单.md` 5.3、`README.md`、`docs/reviews/m7-04/README.md`、阶段文档 | 使用说明覆盖管理员/成员/FAQ/日常检查；已知限制与附录 B 对齐；README 入口；M7-03 缺口保留 | 待用户确认 | M7-04，待确认 |
-| 2026-12-08 | 总览“我的待办任务”增强（源码） | `internal/views/overview.go`、`internal/views/overview_test.go`、`contract/fixtures/overview-200.json`、`src/app/pages/OverviewPage.tsx`、`src/app/overviewPreferences.ts`、`src/styles/overview.css`、`e2e/m1-auth.spec.ts`、`docs/API.md`、`docs/PRD.md`、`README.md` | Go 127/2；Vitest 3；E2E 58；typecheck/lint/format/encoding 465；按截止日期升序、未排期最后；折叠状态持久化 | 待用户决定是否构建安装 | — |
+| 2026-12-08 | 总览“我的待办任务”增强 | `internal/views/overview.go`、`internal/views/overview_test.go`、`contract/fixtures/overview-200.json`、`src/app/pages/OverviewPage.tsx`、`src/app/overviewPreferences.ts`、`src/styles/overview.css`、`e2e/m1-auth.spec.ts`、`docs/API.md`、`docs/PRD.md`、`README.md` | Go 127/2；Vitest 3；E2E 58；typecheck/lint/format/encoding 465；按截止日期升序、未排期最后；折叠状态持久化 | 用户亲测通过；已构建 1.0.2 并推送（531234a） | — |
 | 2026-12-08 | 1.0.1 看板进度条补丁 | `src/styles/index.css`、`e2e/m1-auth.spec.ts`、`mygo.config.ts`、`docs/发布清单.md`、`README.md`、`docs/使用说明.md` | E2E 58 passed；进度条填充宽度 >0；build 1.0.1（exe 15,631,872 / 安装包 5,946,035）；本机 health 1.0.1 | 待用户查看桌面端 | — |
 | 2026-12-07 | M7-02 完成，待亲测 | `e2e/m1-auth.spec.ts`（AC10/17/28）、`contract/fixtures/trash-*`、`internal/app/fixtures_test.go`、`mygo.config.ts`（1.0.0）、`docs/发布清单.md`、`docs/reviews/m7-02/`、`docs/reviews/m6-a5/`、本计划附录 A/B | 门禁全绿：typecheck/lint/format/encoding 457/test Go 176/294/18 + Vitest 95/6/build:check；E2E 58×2；race 294/17；perf PASS；audit 0；build 1.0.0（exe 15,644,672 B、安装包 5,950,080 B）；headless version=1.0.0、两标签“已连接”；M6 核对无阻断 | 跳过亲测（B53） | M7-03，已放行（B53） |
 | 2026-12-07 | M7-01 A5 遗留修复完成；A5 复验通过 | 第 5.1 实际结果；`src/realtime/status.ts`、`RealtimeProvider.tsx`、`events.ts`、`realtime.test.ts`、`e2e/m1-auth.spec.ts`、`docs/reviews/m7-01/` | Vitest 91/6、E2E 连续两次 56、Go 176/294/18、race 294/17、encoding 451；R1 晚加入跟随者、R2 接管刷新、R3 backup 失效映射 | 跳过亲测（B50）；A5 复验通过（2026-12-07） | M7-02，未放行 |
