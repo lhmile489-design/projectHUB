@@ -1,16 +1,8 @@
-import {
-  Ban,
-  Check,
-  CheckCheck,
-  Circle,
-  CircleAlert,
-  Clock,
-  SquareCheckBig,
-  TrendingDown,
-} from "lucide-react";
+import { Ban, Check, CheckCheck, Circle, CircleAlert, Clock, TrendingDown } from "lucide-react";
 
 import type { ProjectSummary, RiskLevel } from "@/api/types";
-import type { KanbanSection } from "../../projectFilters";
+import { ProgressBar } from "../../ProgressBar";
+import { needsAttention, type KanbanSection } from "../../projectFilters";
 
 const riskLabels: Record<RiskLevel, string> = {
   done: "已完成",
@@ -30,8 +22,6 @@ const statusLabels: Record<string, string> = {
   paused: "暂停",
   done: "已完成",
 };
-
-const weekdays = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
 
 function riskIcon(level: RiskLevel) {
   switch (level) {
@@ -83,13 +73,12 @@ function dueText(project: ProjectSummary): { text: string; tone: string } {
     return { text: "已交付", tone: "muted" };
   }
   if (project.dueDate === null || project.risk.daysLeft === null) {
-    return { text: "未设置截止日期", tone: "muted" };
+    return { text: "未排期", tone: "muted" };
   }
-  const date = new Date(`${project.dueDate}T00:00:00`);
-  const label = `${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")} ${weekdays[date.getDay()]}`;
+  const label = project.dueDate.slice(5);
   const days = project.risk.daysLeft;
   if (days < 0) {
-    return { text: `${label} · 已逾期 ${-days} 天`, tone: "danger" };
+    return { text: `${label} · 逾期 ${-days} 天`, tone: "danger" };
   }
   if (days === 0) {
     return { text: `${label} · 今天到期`, tone: "warn" };
@@ -158,12 +147,31 @@ export function ProjectsKanbanView({
                       <span className="project-card-title" title={project.name}>
                         {project.name}
                       </span>
-                      <span className={`risk-badge ${riskTone(project.risk.level)}`}>
-                        {riskIcon(project.risk.level)}
-                        {riskLabels[project.risk.level]}
+                      <span className="project-card-badges">
+                        {project.status === "pending" ||
+                        project.status === "paused" ||
+                        project.status === "done" ? (
+                          <span className={`badge ${statusBadge(project.status)}`}>
+                            {statusLabels[project.status]}
+                          </span>
+                        ) : null}
+                        {needsAttention(project) ? (
+                          <span
+                            className={`risk-badge ${riskTone(project.risk.level)}`}
+                            title={project.risk.reason}
+                          >
+                            {riskIcon(project.risk.level)}
+                            {riskLabels[project.risk.level]}
+                          </span>
+                        ) : null}
                       </span>
                     </span>
-                    <span className="project-card-owner">
+                    <ProgressBar
+                      progress={project.progress}
+                      timeProgress={project.risk.timeProgress}
+                      tone={tone}
+                    />
+                    <span className="project-card-footer">
                       <span className="user-chip">
                         <span className={avatarClass(project.owner.id)} aria-hidden="true">
                           {Array.from(project.owner.displayName)[0] ?? "?"}
@@ -173,27 +181,9 @@ export function ProjectsKanbanView({
                           <span className="member-disabled-note">（已停用）</span>
                         ) : null}
                       </span>
-                      <span className={`badge ${statusBadge(project.status)}`}>
-                        {statusLabels[project.status] ?? project.status}
-                      </span>
-                    </span>
-                    <span
-                      className="project-card-progress"
-                      aria-label={`进度 ${project.progress}%`}
-                    >
-                      <span className="progress-track">
-                        <span
-                          className={`progress-fill progress-fill--${tone}`}
-                          style={{ width: `${project.progress}%` }}
-                        />
-                      </span>
-                      <span className="progress-num mono">{project.progress}%</span>
-                    </span>
-                    <span className="project-card-footer">
-                      <span className={`kanban-due kanban-due--${due.tone}`}>{due.text}</span>
-                      <span className="kanban-open">
-                        <SquareCheckBig size={13} strokeWidth={1.75} aria-hidden="true" />
-                        未完成 {project.openTaskCount}
+                      <span className="project-card-facts mono">
+                        <span className={`kanban-due--${due.tone}`}>{due.text}</span> ·{" "}
+                        {project.openTaskCount} 项待办
                       </span>
                     </span>
                   </button>

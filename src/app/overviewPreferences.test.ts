@@ -1,40 +1,46 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, test } from "vitest";
 
 import {
-  MY_TASKS_COLLAPSED_KEY,
-  readMyTasksCollapsed,
-  writeMyTasksCollapsed,
+  readTaskPreferences,
+  TASK_PREFERENCES_KEY,
+  writeTaskPreferences,
 } from "./overviewPreferences";
 
-function memoryStorage(initial: Record<string, string> = {}) {
-  const values = new Map(Object.entries(initial));
+function memoryStorage(initial?: string) {
+  const values = new Map<string, string>();
+  if (initial !== undefined) values.set(TASK_PREFERENCES_KEY, initial);
   return {
     getItem: (key: string) => values.get(key) ?? null,
-    setItem: (key: string, value: string) => {
-      values.set(key, value);
-    },
-    values,
+    setItem: (key: string, value: string) => void values.set(key, value),
   };
 }
 
-describe("overview my-task collapse preference", () => {
-  it("defaults to expanded", () => {
-    expect(readMyTasksCollapsed(null)).toBe(false);
-    expect(readMyTasksCollapsed(memoryStorage())).toBe(false);
+describe("待办列表偏好", () => {
+  test("默认按时间分组、全部展开", () => {
+    expect(readTaskPreferences(memoryStorage())).toEqual({ grouping: "time", collapsed: [] });
+    expect(readTaskPreferences(null)).toEqual({ grouping: "time", collapsed: [] });
   });
 
-  it("round-trips collapsed and expanded", () => {
+  test("保存后能读回", () => {
     const storage = memoryStorage();
-    writeMyTasksCollapsed(storage, true);
-    expect(storage.values.get(MY_TASKS_COLLAPSED_KEY)).toBe("1");
-    expect(readMyTasksCollapsed(storage)).toBe(true);
-
-    writeMyTasksCollapsed(storage, false);
-    expect(readMyTasksCollapsed(storage)).toBe(false);
+    writeTaskPreferences(storage, { grouping: "project", collapsed: ["later", "project-3"] });
+    expect(readTaskPreferences(storage)).toEqual({
+      grouping: "project",
+      collapsed: ["later", "project-3"],
+    });
   });
 
-  it("falls back to expanded when storage throws", () => {
-    const broken = {
+  test.each(["{", "null", '{"grouping":"x","collapsed":[1,"later"]}'])(
+    "内容损坏时回退：%s",
+    (raw) => {
+      const result = readTaskPreferences(memoryStorage(raw));
+      expect(result.grouping).toBe("time");
+      expect(result.collapsed.every((key) => typeof key === "string")).toBe(true);
+    },
+  );
+
+  test("浏览器禁用存储时不报错", () => {
+    const blocked = {
       getItem: () => {
         throw new Error("blocked");
       },
@@ -42,7 +48,7 @@ describe("overview my-task collapse preference", () => {
         throw new Error("blocked");
       },
     };
-    expect(readMyTasksCollapsed(broken)).toBe(false);
-    expect(() => writeMyTasksCollapsed(broken, true)).not.toThrow();
+    expect(readTaskPreferences(blocked).grouping).toBe("time");
+    expect(() => writeTaskPreferences(blocked, { grouping: "time", collapsed: [] })).not.toThrow();
   });
 });

@@ -20,6 +20,10 @@ import {
 import { useEffect, useState } from "react";
 
 import { ApiError, apiFetch } from "@/api/client";
+import { ProgressBar } from "@/app/ProgressBar";
+import { ProgressPanel } from "./project-detail/ProgressPanel";
+import { ProjectStatusSelect } from "./project-detail/ProjectStatusSelect";
+import { ProgressSlider } from "./project-detail/ProgressSlider";
 import { ProjectLogsSection } from "./project-detail/ProjectLogsSection";
 import { ProjectTasksSection } from "./project-detail/ProjectTasksSection";
 import type {
@@ -89,12 +93,23 @@ function riskTone(level: RiskLevel): string {
   return "risk-badge--neutral";
 }
 
-function formatDate(value: string | null): string {
-  if (!value) {
-    return "—";
+function riskBadge(project: ProjectDetail) {
+  if (project.risk.level === "normal") {
+    return null;
   }
-  const date = new Date(`${value}T00:00:00`);
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+  return (
+    <span className={`risk-badge ${riskTone(project.risk.level)}`}>
+      {riskIcon(project.risk.level)}
+      {riskLabels[project.risk.level]}
+    </span>
+  );
+}
+
+function progressDetail(project: ProjectDetail): string {
+  const time = project.risk.timeProgress;
+  return time === null || project.status === "done" || project.risk.level === "slipping"
+    ? project.risk.reason
+    : `时间已过 ${time}% · ${project.risk.reason}`;
 }
 
 function daysText(detail: ProjectDetail): string {
@@ -172,7 +187,8 @@ export function ProjectDetailDrawer({
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
-      if (event.key === "Escape") {
+      // 改期菜单等浮层已处理 Esc 时不关闭抽屉。
+      if (event.key === "Escape" && !event.defaultPrevented) {
         onClose();
       }
     }
@@ -184,6 +200,7 @@ export function ProjectDetailDrawer({
     await queryClient.invalidateQueries({ queryKey: ["project", projectId] });
     await queryClient.invalidateQueries({ queryKey: ["projects"] });
     await queryClient.invalidateQueries({ queryKey: ["groups"] });
+    await queryClient.invalidateQueries({ queryKey: ["overview"] });
     await onChanged();
   }
 
@@ -355,51 +372,87 @@ export function ProjectDetailDrawer({
           </div>
         ) : null}
         {project ? (
-          <div className="drawer-body">
-            <section className="drawer-section" aria-label="关键信息">
-              <div className="kv-grid">
-                <div className="kv-item">
-                  <span className="kv-label">负责人</span>
-                  <span className="kv-value">
-                    <span className="user-chip">
-                      <span className={avatarClass(project.owner.id)} aria-hidden="true">
-                        {Array.from(project.owner.displayName)[0] ?? "?"}
+          <div className="drawer-body drawer-body--split">
+            <div className="drawer-main">
+              {project.permissions.editProject ? (
+                <ProgressSlider
+                  key={project.id}
+                  project={project}
+                  tone={riskTone(project.risk.level).replace("risk-badge--", "")}
+                  badge={riskBadge(project)}
+                  detail={progressDetail(project)}
+                  onSaved={reload}
+                />
+              ) : (
+                <ProgressPanel
+                  value={project.progress}
+                  badge={riskBadge(project)}
+                  detail={progressDetail(project)}
+                  footer={<span>由负责人维护</span>}
+                >
+                  <ProgressBar
+                    progress={project.progress}
+                    timeProgress={project.risk.timeProgress}
+                    tone={riskTone(project.risk.level).replace("risk-badge--", "")}
+                    hideValue
+                  />
+                </ProgressPanel>
+              )}
+
+              <ProjectTasksSection project={project} focusTaskId={focusTaskId} onChanged={reload} />
+
+              <ProjectLogsSection project={project} onChanged={reload} />
+              {actionError ? (
+                <div className="auth-notice auth-notice--danger" role="alert">
+                  <TriangleAlert size={16} strokeWidth={1.75} aria-hidden="true" />
+                  <span>{actionError}</span>
+                </div>
+              ) : null}
+            </div>
+            <aside className="drawer-side">
+              <section className="drawer-section drawer-side-info" aria-label="关键信息">
+                <div className="kv-grid">
+                  <div className="kv-item">
+                    <span className="kv-label">负责人</span>
+                    <span className="kv-value">
+                      <span className="user-chip">
+                        <span className={avatarClass(project.owner.id)} aria-hidden="true">
+                          {Array.from(project.owner.displayName)[0] ?? "?"}
+                        </span>
+                        <span>{project.owner.displayName}</span>
+                        {project.owner.disabled ? (
+                          <span className="member-disabled-note">（已停用）</span>
+                        ) : null}
                       </span>
-                      <span>{project.owner.displayName}</span>
-                      {project.owner.disabled ? (
-                        <span className="member-disabled-note">（已停用）</span>
-                      ) : null}
                     </span>
-                  </span>
-                </div>
-                <div className="kv-item">
-                  <span className="kv-label">状态</span>
-                  <span className="kv-value">
-                    <span
-                      className={`badge badge--${project.status === "active" ? "info" : project.status === "blocked" ? "danger" : "neutral"}`}
-                    >
-                      {statusLabels[project.status] ?? project.status}
+                  </div>
+                  <div className="kv-item">
+                    <span className="kv-label">状态</span>
+                    <span className="kv-value kv-value--stack">
+                      {project.permissions.editProject ? (
+                        <ProjectStatusSelect
+                          project={project}
+                          labels={statusLabels}
+                          onSaved={reload}
+                        />
+                      ) : (
+                        (statusLabels[project.status] ?? project.status)
+                      )}
                     </span>
-                  </span>
+                  </div>
+                  <div className="kv-item">
+                    <span className="kv-label">起止</span>
+                    <span className="kv-value mono">
+                      {project.startDate ?? "未定"} 至 <br className="kv-break" />
+                      {project.dueDate ?? "未定"}
+                    </span>
+                  </div>
+                  <div className="kv-item">
+                    <span className="kv-label">剩余</span>
+                    <span className="kv-value mono">{daysText(project)}</span>
+                  </div>
                 </div>
-                <div className="kv-item">
-                  <span className="kv-label">开始日期</span>
-                  <span className="kv-value mono">{formatDate(project.startDate)}</span>
-                </div>
-                <div className="kv-item">
-                  <span className="kv-label">截止日期</span>
-                  <span className="kv-value mono">{formatDate(project.dueDate)}</span>
-                </div>
-                <div className="kv-item">
-                  <span className="kv-label">剩余时间</span>
-                  <span className="kv-value mono">{daysText(project)}</span>
-                </div>
-                <div className="kv-item">
-                  <span className="kv-label">整体进度</span>
-                  <span className="kv-value mono">{project.progress}%（负责人维护）</span>
-                </div>
-                <div className="kv-item kv-item--full">
-                  <span className="kv-label">相关链接与标签</span>
+                {project.link || project.tags.length > 0 ? (
                   <div className="drawer-link-row">
                     {project.link ? (
                       <a
@@ -411,133 +464,91 @@ export function ProjectDetailDrawer({
                         {project.link}
                         <ExternalLink size={13} strokeWidth={1.75} aria-hidden="true" />
                       </a>
-                    ) : (
-                      <span className="drawer-muted">暂无链接</span>
-                    )}
-                    <div className="drawer-tags">
-                      {project.tags.length > 0 ? (
-                        project.tags.map((tag) => (
+                    ) : null}
+                    {project.tags.length > 0 ? (
+                      <div className="drawer-tags">
+                        {project.tags.map((tag) => (
                           <span className="tag" key={tag}>
                             {tag}
                           </span>
-                        ))
-                      ) : (
-                        <span className="drawer-muted">暂无标签</span>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div
-                className={`risk-bar-box risk-bar-box--${riskTone(project.risk.level).replace("risk-badge--", "")}`}
-              >
-                <div className="drawer-risk-head">
-                  <div className="drawer-risk-reason">
-                    <span className={`risk-badge ${riskTone(project.risk.level)}`}>
-                      {riskIcon(project.risk.level)}
-                      {riskLabels[project.risk.level]}
-                    </span>
-                    <span>{project.risk.reason}</span>
-                  </div>
-                  <span className="mono drawer-muted">
-                    时间已过 {project.risk.timeProgress ?? 0}% · 当前进度 {project.progress}%
-                  </span>
-                </div>
-                <div className="progress-row">
-                  <div className="progress-track">
-                    <div
-                      className={`progress-fill progress-fill--${riskTone(project.risk.level).replace("risk-badge--", "")}`}
-                      style={{ width: `${project.progress}%` }}
-                    />
-                  </div>
-                  <span className="progress-num mono">{project.progress}%</span>
-                </div>
-              </div>
-            </section>
-
-            <ProjectTasksSection project={project} focusTaskId={focusTaskId} onChanged={reload} />
-
-            <ProjectLogsSection project={project} onChanged={reload} />
-
-            <section className="drawer-section" aria-labelledby="drawer-members-title">
-              <div className="drawer-section-header">
-                <h3 id="drawer-members-title" className="drawer-section-title">
-                  项目成员（{project.members.length} 人）
-                </h3>
-                {project.permissions.manageMembers ? (
-                  <div className="drawer-section-actions">
-                    <button
-                      type="button"
-                      className="auth-submit auth-submit--secondary drawer-action"
-                      onClick={() => {
-                        setTransferOpen(true);
-                        setActionError(null);
-                      }}
-                    >
-                      <ArrowRightLeft size={14} strokeWidth={1.75} aria-hidden="true" />
-                      移交负责人
-                    </button>
-                    <button
-                      type="button"
-                      className="auth-submit auth-submit--secondary drawer-action"
-                      onClick={() => {
-                        setAddOpen(true);
-                        setSelected([]);
-                        setActionError(null);
-                      }}
-                    >
-                      <UserPlus size={14} strokeWidth={1.75} aria-hidden="true" />
-                      添加成员
-                    </button>
+                        ))}
+                      </div>
+                    ) : null}
                   </div>
                 ) : null}
-              </div>
-              <div className="member-pill-row">
-                {project.members.map((member) => (
-                  <span className="member-pill" key={member.user.id}>
-                    <span className="user-chip">
-                      <span className={avatarClass(member.user.id)} aria-hidden="true">
-                        {Array.from(member.user.displayName)[0] ?? "?"}
-                      </span>
-                      <span>{member.user.displayName}</span>
-                      {member.user.disabled ? (
-                        <span className="member-disabled-note">（已停用）</span>
-                      ) : null}
-                    </span>
-                    {member.isOwner ? <span className="tag">负责人</span> : null}
-                    {!member.isOwner && project.permissions.manageMembers ? (
+              </section>
+              <section className="drawer-section" aria-labelledby="drawer-members-title">
+                <div className="drawer-section-header">
+                  <h3 id="drawer-members-title" className="drawer-section-title">
+                    项目成员（{project.members.length} 人）
+                  </h3>
+                  {project.permissions.manageMembers ? (
+                    <div className="drawer-section-actions">
                       <button
                         type="button"
-                        className="member-remove"
-                        aria-label={`移除 ${member.user.displayName}`}
+                        className="auth-submit auth-submit--secondary drawer-action"
                         onClick={() => {
-                          setRemoveTarget(member);
+                          setTransferOpen(true);
                           setActionError(null);
                         }}
                       >
-                        <X size={13} strokeWidth={1.75} aria-hidden="true" />
+                        <ArrowRightLeft size={14} strokeWidth={1.75} aria-hidden="true" />
+                        移交负责人
                       </button>
-                    ) : null}
-                  </span>
-                ))}
-              </div>
-              {project.role === "member" ? (
-                <p className="drawer-muted text-12">
-                  你可以编辑任务和追加进展；成员与项目信息由负责人维护。
-                </p>
-              ) : null}
-              {project.role === "viewer" ? (
-                <p className="drawer-muted text-12">你不是项目成员，只能查看。</p>
-              ) : null}
-            </section>
-
-            {actionError ? (
-              <div className="auth-notice auth-notice--danger" role="alert">
-                <TriangleAlert size={16} strokeWidth={1.75} aria-hidden="true" />
-                <span>{actionError}</span>
-              </div>
-            ) : null}
+                      <button
+                        type="button"
+                        className="auth-submit auth-submit--secondary drawer-action"
+                        onClick={() => {
+                          setAddOpen(true);
+                          setSelected([]);
+                          setActionError(null);
+                        }}
+                      >
+                        <UserPlus size={14} strokeWidth={1.75} aria-hidden="true" />
+                        添加成员
+                      </button>
+                    </div>
+                  ) : null}
+                </div>
+                <div className="member-pill-row">
+                  {project.members.map((member) => (
+                    <span className="member-pill" key={member.user.id}>
+                      <span className="user-chip">
+                        <span className={avatarClass(member.user.id)} aria-hidden="true">
+                          {Array.from(member.user.displayName)[0] ?? "?"}
+                        </span>
+                        <span>{member.user.displayName}</span>
+                        {member.user.disabled ? (
+                          <span className="member-disabled-note">（已停用）</span>
+                        ) : null}
+                      </span>
+                      {member.isOwner ? <span className="tag">负责人</span> : null}
+                      {!member.isOwner && project.permissions.manageMembers ? (
+                        <button
+                          type="button"
+                          className="member-remove"
+                          aria-label={`移除 ${member.user.displayName}`}
+                          onClick={() => {
+                            setRemoveTarget(member);
+                            setActionError(null);
+                          }}
+                        >
+                          <X size={13} strokeWidth={1.75} aria-hidden="true" />
+                        </button>
+                      ) : null}
+                    </span>
+                  ))}
+                </div>
+                {project.role === "member" ? (
+                  <p className="drawer-muted text-12">
+                    你可以编辑任务和追加进展；成员与项目信息由负责人维护。
+                  </p>
+                ) : null}
+                {project.role === "viewer" ? (
+                  <p className="drawer-muted text-12">你不是项目成员，只能查看。</p>
+                ) : null}
+              </section>
+            </aside>
           </div>
         ) : null}
 

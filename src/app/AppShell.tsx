@@ -29,6 +29,7 @@ import { ConnectionBanner } from "@/realtime/ConnectionBanner";
 import { useConnection } from "@/realtime/connection-context";
 import { ProjectDetailRoute } from "./ProjectDetailRoute";
 import { QUICK_VIEWS, countGroups, countQuick, type QuickView } from "./projectFilters";
+import { isCloud } from "@/lib/deployment";
 
 interface NavItem {
   to: string;
@@ -337,7 +338,7 @@ export function AppShell() {
             <img src="/app-icon.png" alt="" width={32} height={32} />
           </div>
           <span className="brand-name">{bootstrap?.teamName ?? "ProjectHub"}</span>
-          <span className="brand-tag">局域网</span>
+          <span className="brand-tag">{isCloud ? "云端" : "局域网"}</span>
         </div>
         <form className="topbar-search" role="search" onSubmit={submitSearch}>
           <Search size={15} strokeWidth={1.75} aria-hidden="true" />
@@ -432,7 +433,10 @@ export function AppShell() {
                 <span
                   className={cn(
                     "nav-count",
-                    (key === "attention" || key === "overdue") && "nav-count--danger",
+                    quickCounts[key] === 0 && "nav-count--zero",
+                    (key === "attention" || key === "overdue") &&
+                      quickCounts[key] > 0 &&
+                      "nav-count--danger",
                   )}
                 >
                   {quickCounts[key]}

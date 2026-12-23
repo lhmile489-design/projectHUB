@@ -79,6 +79,10 @@
   font-size: var(--text-12);
 }
 
+.nav-count--zero {
+  opacity: 0.5;
+}
+
 .nav-count--danger {
   color: var(--color-danger-ink);
 }
@@ -179,6 +183,13 @@
 .filter-pill:hover {
   border-color: var(--color-border-accent-soft);
   color: var(--color-text);
+}
+
+.filter-pill:disabled {
+  border-color: var(--color-border);
+  color: var(--color-text-muted);
+  cursor: default;
+  opacity: 0.6;
 }
 
 .filter-pill.is-active {
@@ -315,8 +326,9 @@
 
 .kanban-section-title h2 {
   margin: 0;
-  font-size: var(--text-14);
-  font-weight: var(--weight-semibold);
+  font-family: var(--font-display);
+  font-size: var(--text-16);
+  font-weight: var(--weight-bold);
 }
 
 .kanban-section-meta {
@@ -338,23 +350,23 @@
 
 .kanban-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fill, minmax(var(--card-min-width), 1fr));
+  gap: var(--space-4);
 }
 
 .project-card {
   display: flex;
   min-width: 0;
   flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-3) var(--space-4);
+  gap: var(--space-3);
+  min-height: 136px;
+  padding: var(--space-4);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-surface);
   background: var(--color-surface);
   color: inherit;
   font: inherit;
   text-align: left;
-  box-shadow: var(--shadow-card);
   cursor: pointer;
   transition:
     border-color 160ms ease,
@@ -380,35 +392,26 @@
 .project-card-top {
   display: flex;
   min-width: 0;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-2);
 }
 
 .project-card-title {
+  display: -webkit-box;
   overflow: hidden;
-  font-size: var(--text-13);
+  font-size: var(--text-16);
   font-weight: var(--weight-semibold);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: var(--leading-16);
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
-.project-card-owner {
+.project-card-badges {
   display: flex;
-  min-width: 0;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-}
-
-.project-card-progress {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.project-card-progress .progress-track {
-  flex: 1;
+  flex: none;
+  gap: var(--space-1);
 }
 
 .project-card-footer {
@@ -416,8 +419,17 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
+  margin-top: auto;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
   color: var(--color-text-muted);
   font-size: var(--text-12);
+}
+
+.project-card-facts {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .kanban-due--danger {
@@ -434,14 +446,6 @@
   color: var(--color-text-muted);
 }
 
-.kanban-open {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  gap: 4px;
-  font-family: var(--font-mono);
-}
-
 @media (max-width: 900px) {
   .kanban-section-header {
     align-items: flex-start;
@@ -449,83 +453,69 @@
   }
 }
 
-@media (max-width: 1280px) {
-  .project-table .col-days {
-    display: none;
-  }
+/* --- Project list (M7.6-03) --- */
 
-  .project-table {
-    width: 100%;
-    min-width: 0;
-    table-layout: fixed;
-  }
+.project-table {
+  width: 100%;
+  min-width: 0;
+  table-layout: fixed;
+}
 
-  .project-table th:nth-child(1) {
-    width: 22%;
-  }
+.project-table th:nth-child(1) {
+  width: 25%;
+}
 
-  .project-table th:nth-child(2) {
-    width: 9%;
-  }
+.project-table th:nth-child(2) {
+  width: 11%;
+}
 
-  .project-table th:nth-child(3) {
-    width: 12%;
-  }
+.project-table th:nth-child(3) {
+  width: 13%;
+}
 
-  .project-table th:nth-child(4) {
-    width: 13%;
-  }
+.project-table th:nth-child(4) {
+  width: 19%;
+}
 
-  .project-table th:nth-child(5) {
-    width: 16%;
-  }
+.project-table th:nth-child(5) {
+  width: 13%;
+}
 
-  .project-table th:nth-child(6) {
-    width: 11%;
-  }
+.project-table th:nth-child(6) {
+  width: 7%;
+}
 
-  .project-table th:nth-child(8) {
-    width: 9%;
-  }
+.project-table th:nth-child(7) {
+  width: 12%;
+}
 
-  .project-table th:nth-child(9) {
-    width: 8%;
-  }
+.project-table-row {
+  cursor: pointer;
+}
+
+.project-due,
+.project-due-note {
+  display: block;
+  font-size: var(--text-12);
+  line-height: var(--leading-12);
+}
+
+.project-due-note {
+  color: var(--color-text-muted);
+}
+
+.project-due-note--danger {
+  color: var(--color-danger-ink);
 }
 
 @media (max-width: 1100px) {
-  .project-table .col-group,
-  .project-table .col-progress {
-    display: none;
-  }
-
-  .project-table th:nth-child(1) {
-    width: 30%;
-  }
-
-  .project-table th:nth-child(3) {
-    width: 14%;
-  }
-
-  .project-table th:nth-child(4) {
-    width: 16%;
-  }
-
-  .project-table th:nth-child(6) {
-    width: 14%;
-  }
-
-  .project-table th:nth-child(8) {
-    width: 14%;
-  }
-
-  .project-table th:nth-child(9) {
-    width: 12%;
-  }
-
   .project-table th,
   .project-table td {
     padding-right: var(--space-2);
     padding-left: var(--space-2);
+  }
+
+  .project-table .progress-meter {
+    gap: var(--space-2);
   }
 }

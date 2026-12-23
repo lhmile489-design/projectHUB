@@ -8,6 +8,7 @@ import { queryClient } from "./api/queryClient";
 import { AuthProvider } from "./auth/AuthProvider";
 import { RealtimeProvider } from "./realtime/RealtimeProvider";
 import "./styles/index.css";
+import "./styles/tasks.css";
 import "./styles/overview.css";
 import "./styles/projects.css";
 

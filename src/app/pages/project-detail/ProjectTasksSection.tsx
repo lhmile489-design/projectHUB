@@ -1,38 +1,17 @@
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { CircleAlert, Plus, TriangleAlert } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
-import { ApiError, apiFetch } from "@/api/client";
-import type { ProjectDetail, Task } from "@/api/types";
+import { apiFetch } from "@/api/client";
+import type { ProjectDetail, ProjectListResponse, Task } from "@/api/types";
+import { TaskStatusSelect } from "@/app/tasks/TaskStatusSelect";
+import { TodoGroup } from "@/app/tasks/TodoList";
+import { TodoRow } from "@/app/tasks/TodoRow";
+import { UndoNotice } from "@/app/tasks/UndoNotice";
+import { useTaskQuick } from "@/app/tasks/useTaskQuick";
+import { useAuth } from "@/auth/auth-context";
 import { TaskDialog } from "../TaskDialog";
-
-const priorityLabels: Record<Task["priority"], string> = {
-  high: "高",
-  medium: "中",
-  low: "低",
-};
-
-const statusLabels: Record<Task["status"], string> = {
-  todo: "待办",
-  doing: "进行中",
-  done: "已完成",
-};
-
-function formatDue(value: string | null): { text: string; tone: string } {
-  if (!value) {
-    return { text: "未设置截止日期", tone: "task-due--muted" };
-  }
-  const today = new Date();
-  const local = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
-  const label = value.slice(5);
-  if (value < local) {
-    return { text: `${label} · 已逾期`, tone: "task-due--danger" };
-  }
-  if (value === local) {
-    return { text: `${label} · 今天`, tone: "task-due--warn" };
-  }
-  return { text: label, tone: "" };
-}
+import { QuickAddTask } from "./QuickAddTask";
 
 function avatarClass(id: number): string {
   return `avatar avatar--${((id - 1) % 6) + 1}`;
@@ -47,15 +26,29 @@ export function ProjectTasksSection({
   focusTaskId?: number;
   onChanged: () => Promise<unknown>;
 }) {
-  const queryClient = useQueryClient();
+  const { bootstrap } = useAuth();
+  // 列表响应带服务端日期并随实时事件刷新，跨天后比登录时的日期可靠。
+  const projects = useQuery<ProjectListResponse>({
+    queryKey: ["projects"],
+    queryFn: () => apiFetch<ProjectListResponse>("/api/projects"),
+  });
+  const today = projects.data?.today ?? bootstrap?.today ?? "";
+  const weekEnd = projects.data?.weekEnd ?? bootstrap?.weekEnd ?? "";
+  const quick = useTaskQuick();
   const [dialogTask, setDialogTask] = useState<Task | null | "new">(null);
-  const [error, setError] = useState<string | null>(null);
-  const [busyID, setBusyID] = useState<number | null>(null);
+  const [addError, setAddError] = useState<string | null>(null);
+  const [doneOpen, setDoneOpen] = useState<boolean | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const focusedRef = useRef<number | null>(null);
   const canWrite = project.permissions.writeTasks;
   const open = project.tasks.filter((task) => task.status !== "done");
   const done = project.tasks.filter((task) => task.status === "done");
+  const doneExpanded = doneOpen ?? done.some((task) => task.id === focusTaskId);
+  const error = quick.error ?? addError;
+  // 任务被删除后撤销已无意义。
+  const notice = project.tasks.some((task) => task.id === quick.notice?.taskID)
+    ? quick.notice
+    : null;
 
   useEffect(() => {
     if (!focusTaskId || focusedRef.current === focusTaskId) {
@@ -76,40 +69,91 @@ export function ProjectTasksSection({
     };
   }, [focusTaskId, project.tasks]);
 
-  async function refresh() {
-    await queryClient.invalidateQueries({ queryKey: ["project", project.id] });
-    await queryClient.invalidateQueries({ queryKey: ["projects"] });
-    await queryClient.invalidateQueries({ queryKey: ["my-tasks"] });
-    await onChanged();
-  }
-
-  async function quick(task: Task, field: string, value: unknown) {
-    setError(null);
-    setBusyID(task.id);
-    try {
-      await apiFetch<Task>(`/api/tasks/${task.id}/quick`, {
-        method: "POST",
-        body: JSON.stringify({ field, value }),
-      });
-      await refresh();
-    } catch (caught) {
-      setError(caught instanceof ApiError ? caught.message : "网络连接失败，请稍后重试。");
-    } finally {
-      setBusyID(null);
-    }
+  function renderTask(task: Task) {
+    const assignee = task.assignee;
+    return (
+      <TodoRow
+        key={task.id}
+        task={task}
+        today={today}
+        weekEnd={weekEnd}
+        busy={quick.busy}
+        canWrite={canWrite}
+        onTitle={canWrite ? () => setDialogTask(task) : undefined}
+        onToggle={() => void quick.setStatus(task, task.status === "done" ? "todo" : "done")}
+        onDueChange={(dueDate) => void quick.setDueDate(task, dueDate)}
+        sub={
+          <>
+            {assignee ? (
+              <span className={`${avatarClass(assignee.id)} avatar--xs`} aria-hidden="true">
+                {Array.from(assignee.displayName)[0] ?? "?"}
+              </span>
+            ) : null}
+            {canWrite ? (
+              <select
+                className="todo-assignee"
+                aria-label={`任务负责人：${task.title}`}
+                value={assignee?.id ?? ""}
+                disabled={quick.busy !== null}
+                onChange={(event) =>
+                  void quick.setAssignee(
+                    task,
+                    event.target.value ? Number(event.target.value) : null,
+                  )
+                }
+              >
+                <option value="">未指派</option>
+                {assignee && (!task.assigneeInProject || assignee.disabled) ? (
+                  <option value={assignee.id}>
+                    {assignee.displayName}
+                    {assignee.disabled ? "（已停用）" : "（已不在项目中）"}
+                  </option>
+                ) : null}
+                {project.members
+                  .filter((member) => !member.user.disabled)
+                  .map((member) => (
+                    <option key={member.user.id} value={member.user.id}>
+                      {member.user.displayName}
+                    </option>
+                  ))}
+              </select>
+            ) : (
+              <span>
+                {assignee ? assignee.displayName : "未指派"}
+                {assignee?.disabled ? "（已停用）" : ""}
+              </span>
+            )}
+            {assignee && !task.assigneeInProject ? (
+              <span className="task-not-in-project">
+                <CircleAlert size={12} strokeWidth={1.75} aria-hidden="true" />
+                已不在项目中
+              </span>
+            ) : null}
+          </>
+        }
+        trailing={
+          <TaskStatusSelect
+            task={task}
+            canWrite={canWrite}
+            disabled={quick.busy !== null}
+            onChange={(status) => void quick.setStatus(task, status)}
+          />
+        }
+      />
+    );
   }
 
   return (
     <section className="drawer-section" aria-labelledby="drawer-tasks-title">
       <div className="drawer-section-header">
         <h3 id="drawer-tasks-title" className="drawer-section-title">
-          任务（未完成 <span className="mono">{open.length}</span> · 已完成{" "}
-          <span className="mono">{done.length}</span>）
+          任务 <span className="todo-count mono">{open.length}</span>
+          <span className="drawer-title-note">个未完成</span>
         </h3>
         {canWrite ? (
           <button
             type="button"
-            className="auth-submit drawer-action"
+            className="auth-submit auth-submit--secondary drawer-action"
             onClick={() => setDialogTask("new")}
           >
             <Plus size={14} strokeWidth={1.75} aria-hidden="true" />
@@ -125,139 +169,35 @@ export function ProjectTasksSection({
           <span>{error}</span>
         </div>
       ) : null}
-      {project.tasks.length === 0 ? (
-        <div className="drawer-empty">暂无任务</div>
-      ) : (
-        <div className="task-list" ref={listRef}>
-          {project.tasks.map((task) => {
-            const due = formatDue(task.dueDate);
-            return (
-              <div
-                className={`task-row${task.status === "done" ? " task-row--done" : ""}`}
-                key={task.id}
-                data-task-id={task.id}
-              >
-                <div className="task-main">
-                  <input
-                    type="checkbox"
-                    className="task-checkbox"
-                    aria-label={`${task.status === "done" ? "取消完成" : "完成"}任务：${task.title}`}
-                    checked={task.status === "done"}
-                    disabled={!canWrite || busyID === task.id}
-                    onChange={() =>
-                      void quick(task, "status", task.status === "done" ? "todo" : "done")
-                    }
-                  />
-                  {canWrite ? (
-                    <button
-                      type="button"
-                      className="task-title-button"
-                      onClick={() => setDialogTask(task)}
-                    >
-                      {task.title}
-                    </button>
-                  ) : (
-                    <span className="task-title-text">{task.title}</span>
-                  )}
-                </div>
-                <div className="task-meta">
-                  {canWrite ? (
-                    <select
-                      className="task-inline-select task-assignee-select"
-                      aria-label={`任务负责人：${task.title}`}
-                      value={task.assignee?.id ?? ""}
-                      disabled={busyID === task.id}
-                      onChange={(event) =>
-                        void quick(
-                          task,
-                          "assigneeId",
-                          event.target.value ? Number(event.target.value) : null,
-                        )
-                      }
-                    >
-                      <option value="">未指派</option>
-                      {task.assignee && (!task.assigneeInProject || task.assignee.disabled) ? (
-                        <option value={task.assignee.id}>
-                          {task.assignee.displayName}
-                          {task.assignee.disabled ? "（已停用）" : "（已不在项目中）"}
-                        </option>
-                      ) : null}
-                      {project.members
-                        .filter((member) => !member.user.disabled)
-                        .map((member) => (
-                          <option key={member.user.id} value={member.user.id}>
-                            {member.user.displayName}
-                          </option>
-                        ))}
-                    </select>
-                  ) : task.assignee ? (
-                    <span className="user-chip">
-                      <span className={avatarClass(task.assignee.id)} aria-hidden="true">
-                        {Array.from(task.assignee.displayName)[0] ?? "?"}
-                      </span>
-                      <span>{task.assignee.displayName}</span>
-                      {task.assignee.disabled ? (
-                        <span className="member-disabled-note">（已停用）</span>
-                      ) : null}
-                    </span>
-                  ) : (
-                    <span className="drawer-muted text-12">未指派</span>
-                  )}
-                  {canWrite ? (
-                    <input
-                      type="date"
-                      className="task-due-input"
-                      aria-label={`截止日期：${task.title}`}
-                      value={task.dueDate ?? ""}
-                      disabled={busyID === task.id}
-                      onChange={(event) => void quick(task, "dueDate", event.target.value || null)}
-                    />
-                  ) : (
-                    <span className={`task-due ${due.tone}`}>{due.text}</span>
-                  )}
-                  <span className={`priority-badge priority-badge--${task.priority}`}>
-                    优先级·{priorityLabels[task.priority]}
-                  </span>
-                  {canWrite ? (
-                    <select
-                      className="task-inline-select"
-                      aria-label={`任务状态：${task.title}`}
-                      value={task.status}
-                      disabled={busyID === task.id}
-                      onChange={(event) => void quick(task, "status", event.target.value)}
-                    >
-                      {Object.entries(statusLabels).map(([value, label]) => (
-                        <option key={value} value={value}>
-                          {label}
-                        </option>
-                      ))}
-                    </select>
-                  ) : (
-                    <span className={`badge badge--${task.status === "done" ? "ok" : "neutral"}`}>
-                      {statusLabels[task.status]}
-                    </span>
-                  )}
-                  {task.assignee && !task.assigneeInProject ? (
-                    <span className="task-not-in-project">
-                      <CircleAlert size={12} strokeWidth={1.75} aria-hidden="true" />
-                      已不在项目中
-                    </span>
-                  ) : null}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
+      <div className="todo-box" ref={listRef}>
+        {canWrite ? (
+          <QuickAddTask project={project} onSaved={onChanged} onError={setAddError} />
+        ) : null}
+        {open.length > 0 ? <ul className="todo-items">{open.map(renderTask)}</ul> : null}
+        {open.length === 0 ? (
+          <p className="todo-empty">{done.length > 0 ? "任务都完成了" : "暂无任务"}</p>
+        ) : null}
+        {done.length > 0 ? (
+          <TodoGroup
+            label="已完成"
+            count={done.length}
+            expanded={doneExpanded}
+            onToggle={() => setDoneOpen(!doneExpanded)}
+          >
+            {done.map(renderTask)}
+          </TodoGroup>
+        ) : null}
+      </div>
       {dialogTask ? (
         <TaskDialog
           projectId={project.id}
           task={dialogTask === "new" ? undefined : dialogTask}
           members={project.members}
           onClose={() => setDialogTask(null)}
-          onSaved={refresh}
+          onSaved={onChanged}
         />
       ) : null}
+      <UndoNotice notice={notice} onHold={quick.setHeld} />
     </section>
   );
 }

@@ -1,5 +1,6 @@
 import { ShieldCheck } from "lucide-react";
 import type { ReactNode } from "react";
+import { isCloud } from "@/lib/deployment";
 
 interface AuthLayoutProps {
   children: ReactNode;
@@ -10,7 +11,7 @@ interface AuthLayoutProps {
 
 export function AuthLayout({
   children,
-  brandName = "ProjectHub 局域网版",
+  brandName = isCloud ? "ProjectHub 云端版" : "ProjectHub 局域网版",
   tag,
   right,
 }: AuthLayoutProps) {
@@ -28,7 +29,9 @@ export function AuthLayout({
         {right ?? (
           <div className="auth-conn">
             <ShieldCheck size={16} strokeWidth={1.75} aria-hidden="true" />
-            <span>内网本地部署 · 数据不出局域网</span>
+            <span>
+              {isCloud ? "HTTPS 加密传输 · 私有云独立部署" : "内网本地部署 · 数据不出局域网"}
+            </span>
           </div>
         )}
       </header>

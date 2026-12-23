@@ -71,6 +71,7 @@ export function ProjectFilters({
                 type="button"
                 className={`filter-pill${active ? " is-active" : ""}`}
                 aria-pressed={active}
+                disabled={count === 0 && !active && pill.key !== ""}
                 onClick={() => onQuickChange(pill.key)}
               >
                 {pill.label}

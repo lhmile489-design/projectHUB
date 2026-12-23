@@ -1,30 +1,29 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  ArrowRight,
-  Ban,
-  Check,
-  CheckCheck,
-  ChevronDown,
-  Circle,
-  CircleAlert,
-  Clock,
-  Plus,
-  TrendingDown,
-  TriangleAlert,
-} from "lucide-react";
-import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { Plus, TriangleAlert } from "lucide-react";
+import { useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router";
 
-import { ApiError, apiFetch } from "@/api/client";
-import { readMyTasksCollapsed, writeMyTasksCollapsed } from "@/app/overviewPreferences";
+import { apiFetch } from "@/api/client";
 import type {
   GroupListResponse,
   OverviewResponse,
+  ProjectListResponse,
   ProjectSummary,
   RiskLevel,
-  Task,
-  TaskWithProject,
 } from "@/api/types";
+import { ProgressBar } from "@/app/ProgressBar";
+import { compareRisk, isDueThisWeek, needsAttention } from "@/app/projectFilters";
+import { GroupingToggle } from "@/app/tasks/GroupingToggle";
+import { bucketTasks, groupTasksByProject, weekdayOf } from "@/app/tasks/taskSchedule";
+import { TodoList } from "@/app/tasks/TodoList";
+import { UndoNotice } from "@/app/tasks/UndoNotice";
+import { useTaskPreferences } from "@/app/tasks/useTaskPreferences";
+import { useTaskQuick } from "@/app/tasks/useTaskQuick";
+import { useAuth } from "@/auth/auth-context";
+
+const PROGRESS_LIMIT = 10;
+
+type ProgressScope = "all" | "attention" | "week";
 
 const riskLabels: Record<RiskLevel, string> = {
   done: "已完成",
@@ -37,80 +36,17 @@ const riskLabels: Record<RiskLevel, string> = {
   normal: "正常",
 };
 
-const priorityLabels: Record<Task["priority"], string> = {
-  high: "高",
-  medium: "中",
-  low: "低",
-};
-
-const weekdays = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
-
-function riskIcon(level: RiskLevel) {
-  switch (level) {
-    case "overdue":
-      return <CircleAlert size={14} strokeWidth={1.75} aria-hidden="true" />;
-    case "blocked":
-      return <Ban size={14} strokeWidth={1.75} aria-hidden="true" />;
-    case "urgent":
-      return <Clock size={14} strokeWidth={1.75} aria-hidden="true" />;
-    case "slipping":
-      return <TrendingDown size={14} strokeWidth={1.75} aria-hidden="true" />;
-    case "normal":
-      return <Check size={14} strokeWidth={1.75} aria-hidden="true" />;
-    case "done":
-      return <CheckCheck size={14} strokeWidth={1.75} aria-hidden="true" />;
-    default:
-      return <Circle size={14} strokeWidth={1.75} aria-hidden="true" />;
-  }
-}
-
 function riskTone(level: RiskLevel): string {
   if (level === "overdue" || level === "blocked" || level === "urgent") {
-    return "risk-badge--danger";
+    return "danger";
   }
   if (level === "slipping" || level === "soon") {
-    return "risk-badge--warn";
+    return "warn";
   }
   if (level === "normal") {
-    return "risk-badge--ok";
+    return "ok";
   }
-  return "risk-badge--neutral";
-}
-
-function weekdayOf(value: string): string {
-  const date = new Date(`${value}T00:00:00`);
-  return weekdays[date.getDay()] ?? "";
-}
-
-function shortDate(value: string): string {
-  return value.slice(5);
-}
-
-function formatDate(value: string | null): string {
-  if (!value) {
-    return "未排期";
-  }
-  return `截止 ${shortDate(value)} ${weekdayOf(value)}`;
-}
-
-function dayDiff(from: string, to: string): number {
-  return Math.round(
-    (new Date(`${to}T00:00:00`).getTime() - new Date(`${from}T00:00:00`).getTime()) / 86_400_000,
-  );
-}
-
-function dueText(dueDate: string | null, today: string): { text: string; tone: string } {
-  if (!dueDate) {
-    return { text: "未设置截止日期", tone: "muted" };
-  }
-  const days = dayDiff(today, dueDate);
-  if (days < 0) {
-    return { text: `已逾期 ${-days} 天`, tone: "danger" };
-  }
-  if (days === 0) {
-    return { text: "今天到期", tone: "warn" };
-  }
-  return { text: `还剩 ${days} 天`, tone: "normal" };
+  return "neutral";
 }
 
 function isoWeekNumber(value: string): number {
@@ -135,65 +71,69 @@ function conclusionText(data: OverviewResponse): string {
   }
 }
 
-function conclusionBadge(data: OverviewResponse): { label: string; tone: string } {
-  switch (data.conclusion.kind) {
-    case "overdue":
-      return { label: "已逾期", tone: "risk-badge--danger" };
-    case "attention":
-      return { label: "需关注", tone: "risk-badge--warn" };
-    case "normal":
-      return { label: "正常", tone: "risk-badge--ok" };
-    default:
-      return { label: "空", tone: "risk-badge--neutral" };
+function daysText(project: ProjectSummary): string {
+  const days = project.risk.daysLeft;
+  if (days === null) {
+    return "未排期";
   }
+  if (days < 0) {
+    return `逾期 ${-days} 天`;
+  }
+  return days === 0 ? "今天到期" : `还剩 ${days} 天`;
 }
 
-function avatarClass(id: number): string {
-  return `avatar avatar--${((id - 1) % 6) + 1}`;
-}
-
-function ProjectName({ project, onOpen }: { project: ProjectSummary; onOpen: () => void }) {
-  return (
-    <button type="button" className="overview-project-button" title={project.name} onClick={onOpen}>
-      {project.name}
-    </button>
+function Kpi({
+  to,
+  value,
+  label,
+  danger = false,
+}: {
+  to?: string;
+  value: ReactNode;
+  label: string;
+  danger?: boolean;
+}) {
+  const zero = value === 0;
+  const content = (
+    <>
+      <span
+        className={`overview-kpi-value${zero ? " overview-kpi-value--zero" : danger ? " overview-kpi-value--danger" : ""}`}
+      >
+        {value}
+      </span>{" "}
+      <span className="overview-kpi-label">{label}</span>
+    </>
+  );
+  return to ? (
+    <Link className="overview-kpi" to={to}>
+      {content}
+    </Link>
+  ) : (
+    <div className="overview-kpi">{content}</div>
   );
 }
 
 export function OverviewPage() {
-  const queryClient = useQueryClient();
+  const { bootstrap } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
-  const [busyID, setBusyID] = useState<number | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [myTasksCollapsed, setMyTasksCollapsed] = useState(() => {
-    if (typeof window === "undefined") return false;
-    try {
-      return readMyTasksCollapsed(window.localStorage);
-    } catch {
-      return false;
-    }
-  });
-
-  function toggleMyTasks() {
-    setMyTasksCollapsed((current) => {
-      const next = !current;
-      try {
-        writeMyTasksCollapsed(window.localStorage, next);
-      } catch {
-        // 浏览器禁用存储时保持当前会话状态即可。
-      }
-      return next;
-    });
-  }
+  const [scope, setScope] = useState<ProgressScope>("all");
+  const preferences = useTaskPreferences();
+  const quick = useTaskQuick();
   const overview = useQuery<OverviewResponse>({
     queryKey: ["overview"],
     queryFn: () => apiFetch<OverviewResponse>("/api/overview"),
+  });
+  const projects = useQuery<ProjectListResponse>({
+    queryKey: ["projects"],
+    queryFn: () => apiFetch<ProjectListResponse>("/api/projects"),
   });
   const groups = useQuery<GroupListResponse>({
     queryKey: ["groups"],
     queryFn: () => apiFetch<GroupListResponse>("/api/groups"),
   });
-  const groupNames = new Map((groups.data?.items ?? []).map((group) => [group.id, group.name]));
+  const groupOrders = new Map(
+    (groups.data?.items ?? []).map((group) => [group.id, group.sortOrder]),
+  );
 
   function openProject(projectID: number, taskID?: number) {
     const next = new URLSearchParams(searchParams);
@@ -206,49 +146,7 @@ export function OverviewPage() {
     setSearchParams(next);
   }
 
-  async function completeTask(task: TaskWithProject) {
-    if (busyID !== null) {
-      return;
-    }
-    setError(null);
-    setBusyID(task.id);
-    try {
-      await apiFetch<Task>(`/api/tasks/${task.id}/quick`, {
-        method: "POST",
-        body: JSON.stringify({ field: "status", value: "done" }),
-      });
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ["overview"] }),
-        queryClient.invalidateQueries({ queryKey: ["projects"] }),
-        queryClient.invalidateQueries({ queryKey: ["my-tasks"] }),
-        queryClient.invalidateQueries({ queryKey: ["project", task.projectId] }),
-      ]);
-    } catch (caught) {
-      setError(caught instanceof ApiError ? caught.message : "网络连接失败，请稍后重试。");
-    } finally {
-      setBusyID(null);
-    }
-  }
-
   const data = overview.data;
-  const header = data ? (
-    <div className="page-header">
-      <div className="page-title-group">
-        <h1 className="page-title">总览</h1>
-        <span className="page-subtitle mono">
-          服务端日期：{data.today} {weekdayOf(data.today)}（第 {isoWeekNumber(data.today)} 周：
-          {shortDate(data.weekStart)} {weekdayOf(data.weekStart)} — {shortDate(data.weekEnd)}{" "}
-          {weekdayOf(data.weekEnd)}）
-        </span>
-      </div>
-      <div className="page-actions">
-        <Link className="auth-submit auth-submit--secondary" to="/projects">
-          进入项目视图
-        </Link>
-      </div>
-    </div>
-  ) : null;
-
   if (overview.isError) {
     return (
       <div className="overview-page">
@@ -266,10 +164,15 @@ export function OverviewPage() {
     );
   }
 
+  const dateText = `${Number(data.today.slice(5, 7))} 月 ${Number(data.today.slice(8))} 日 ${weekdayOf(data.today)} · 第 ${isoWeekNumber(data.today)} 周`;
+
   if (data.kpis.totalProjects === 0) {
     return (
       <div className="overview-page" data-ready="overview">
-        {header}
+        <div className="page-title-group">
+          <h1 className="page-title">总览</h1>
+          <span className="page-subtitle">{dateText}</span>
+        </div>
         <div className="overview-empty">
           <FolderEmptyIcon />
           <span className="overview-empty-title">还没有任何项目</span>
@@ -283,269 +186,164 @@ export function OverviewPage() {
     );
   }
 
-  const badge = conclusionBadge(data);
-  const attentionTotal = data.attention.total;
+  const urgent = data.kpis.myOverdueTasks + data.kpis.myDueTodayTasks;
+  const taskGroups =
+    preferences.grouping === "project"
+      ? groupTasksByProject(data.myTasks)
+      : bucketTasks(data.myTasks, data.today, data.weekEnd);
+  const active = (projects.data?.items ?? [])
+    .filter((project) => project.status !== "done")
+    .sort(compareRisk);
+  const scopes: { key: ProgressScope; label: string; items: ProjectSummary[]; to: string }[] = [
+    { key: "all", label: "全部", items: active, to: "/projects" },
+    {
+      key: "attention",
+      label: `需关注 ${data.kpis.attentionProjects}`,
+      items: active.filter(needsAttention),
+      to: "/projects?quick=attention",
+    },
+    {
+      key: "week",
+      label: `本周 ${data.kpis.dueThisWeekProjects}`,
+      items: active.filter((project) => isDueThisWeek(project, data.today, data.weekEnd)),
+      to: "/projects?quick=dueThisWeek",
+    },
+  ];
+  const current = scopes.find((item) => item.key === scope) ?? scopes[0]!;
 
   return (
     <div className="overview-page" data-ready="overview">
-      {header}
+      <div className="overview-heading">
+        <h1 className="page-title">
+          {urgent > 0 ? `今天有 ${urgent} 个任务要处理` : "今天没有到期的任务"}
+        </h1>
+        <p className="overview-conclusion">
+          {dateText} · {conclusionText(data)}
+        </p>
+      </div>
 
-      <section className="summary-strip" aria-label="今日风险结论">
-        <div className="summary-strip-main">
-          <span className={`risk-badge ${badge.tone}`}>
-            {data.conclusion.kind === "overdue" ? (
-              <CircleAlert size={14} strokeWidth={1.75} aria-hidden="true" />
-            ) : data.conclusion.kind === "attention" ? (
-              <TrendingDown size={14} strokeWidth={1.75} aria-hidden="true" />
-            ) : (
-              <Check size={14} strokeWidth={1.75} aria-hidden="true" />
-            )}
-            {badge.label}
-          </span>
-          <span>{conclusionText(data)}</span>
-        </div>
-        {attentionTotal > 0 ? (
-          <Link className="summary-strip-link" to="/projects?quick=attention">
-            筛选需关注项目 ({attentionTotal})
-            <ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" />
-          </Link>
-        ) : null}
+      <section className="kpi-strip" aria-label="关键指标">
+        <Kpi to="/projects" value={data.kpis.activeProjects} label="进行中项目" />
+        <Kpi
+          to="/projects?quick=attention"
+          value={data.kpis.attentionProjects}
+          label="需关注"
+          danger
+        />
+        <Kpi
+          to="/projects?quick=dueThisWeek"
+          value={data.kpis.dueThisWeekProjects}
+          label="本周到期"
+        />
+        <Kpi
+          to="/projects?view=list&sort=due"
+          value={data.kpis.overdueTasks}
+          label="逾期任务"
+          danger
+        />
+        <Kpi
+          value={data.kpis.avgProgress === null ? "—" : `${data.kpis.avgProgress}%`}
+          label="平均进度"
+        />
       </section>
 
-      <section className="kpi-grid" aria-label="关键指标">
-        <Link className="overview-kpi" to="/projects">
-          <span className="overview-kpi-label">进行中项目</span>
-          <span className="overview-kpi-value">{data.kpis.activeProjects}</span>
-          <span className="overview-kpi-note">
-            共 {data.kpis.totalProjects} 个项目 · {data.kpis.blockedProjects} 阻塞
-          </span>
-        </Link>
-        <Link className="overview-kpi" to="/projects?quick=attention">
-          <span className="overview-kpi-label">需关注项目</span>
-          <span className="overview-kpi-value overview-kpi-value--danger">
-            {data.kpis.attentionProjects}
-          </span>
-          <span className="overview-kpi-note">
-            {data.kpis.dangerProjects} 个危险 · {data.kpis.watchProjects} 个关注
-          </span>
-        </Link>
-        <Link className="overview-kpi" to="/projects?quick=dueThisWeek">
-          <span className="overview-kpi-label">本周到期项目</span>
-          <span className="overview-kpi-value overview-kpi-value--warn">
-            {data.kpis.dueThisWeekProjects}
-          </span>
-          <span className="overview-kpi-note">{shortDate(data.weekEnd)} 周日前交付</span>
-        </Link>
-        <Link className="overview-kpi" to="/projects?view=list&sort=due">
-          <span className="overview-kpi-label">逾期任务</span>
-          <span className="overview-kpi-value overview-kpi-value--danger">
-            {data.kpis.overdueTasks}
-          </span>
-          <span className="overview-kpi-note">分布在 {data.kpis.overdueTaskProjects} 个项目中</span>
-        </Link>
-        <Link className="overview-kpi" to="/my-tasks">
-          <span className="overview-kpi-label">我的未完成任务</span>
-          <span className="overview-kpi-value overview-kpi-value--accent">
-            {data.kpis.myOpenTasks}
-          </span>
-          <span className="overview-kpi-note">
-            {data.kpis.myOverdueTasks} 已逾期 · {data.kpis.myDueTodayTasks} 今天到期
-          </span>
-        </Link>
-        <div className="overview-kpi overview-kpi--static">
-          <span className="overview-kpi-label">平均进度</span>
-          <span className="overview-kpi-value">{data.kpis.avgProgress ?? "—"}%</span>
-          <span className="overview-kpi-note">未完成项目均值</span>
-        </div>
-      </section>
-
-      {error ? (
+      {quick.error ? (
         <div className="auth-notice auth-notice--danger" role="alert">
           <TriangleAlert size={16} strokeWidth={1.75} aria-hidden="true" />
-          <span>{error}</span>
+          <span>{quick.error}</span>
         </div>
       ) : null}
 
       <div className="overview-columns">
-        <section className="overview-panel" aria-labelledby="overview-attention-title">
+        <section className="overview-panel" aria-labelledby="overview-my-tasks-title">
           <div className="overview-panel-header">
-            <h2 id="overview-attention-title" className="overview-panel-title">
-              需关注项目
-              <span className="overview-count overview-count--danger">{attentionTotal}</span>
+            <h2 id="overview-my-tasks-title" className="overview-panel-title">
+              我的待办 <span className="todo-count mono">{data.kpis.myOpenTasks}</span>
             </h2>
-            <span className="overview-panel-hint">按风险优先级排序 · 点击打开右侧详情抽屉</span>
+            <GroupingToggle value={preferences.grouping} onChange={preferences.setGrouping} />
           </div>
-          {data.attention.items.length === 0 ? (
-            <div className="drawer-empty">暂无需要关注的项目</div>
+          {data.myTasks.length === 0 ? (
+            <p className="overview-panel-empty">当前没有待办任务</p>
           ) : (
-            <div className="overview-attention-list">
-              {data.attention.items.map((project) => (
-                <div className="overview-attention-row" key={project.id}>
-                  <div className="overview-row-main">
-                    <div className="overview-row-title">
-                      <ProjectName project={project} onOpen={() => openProject(project.id)} />
-                      <span className={`risk-badge ${riskTone(project.risk.level)}`}>
-                        {riskIcon(project.risk.level)}
-                        {riskLabels[project.risk.level]}
-                      </span>
-                    </div>
-                    <span
-                      className={`overview-risk-reason ${
-                        project.risk.level === "overdue" ||
-                        project.risk.level === "blocked" ||
-                        project.risk.level === "urgent"
-                          ? "overview-risk-reason--danger"
-                          : "overview-risk-reason--warn"
-                      }`}
-                    >
-                      {project.risk.reason}
-                    </span>
-                  </div>
-                  <div className="overview-row-progress">
-                    <div className="overview-progress-row">
-                      <div className="progress-track">
-                        <div
-                          className={`progress-fill progress-fill--${riskTone(project.risk.level).replace("risk-badge--", "")}`}
-                          style={{ width: `${project.progress}%` }}
-                        />
-                      </div>
-                      <span className="overview-progress-num mono">{project.progress}%</span>
-                    </div>
-                    <div className="overview-row-meta overview-row-meta--between">
-                      <span>{groupNames.get(project.groupId) ?? "—"}</span>
-                      <span className="mono">{formatDate(project.dueDate)}</span>
-                    </div>
-                  </div>
-                  <span className="user-chip overview-owner">
-                    <span className={avatarClass(project.owner.id)} aria-hidden="true">
-                      {Array.from(project.owner.displayName)[0] ?? "?"}
-                    </span>
-                    <span>{project.owner.displayName}</span>
-                  </span>
-                </div>
+            <TodoList
+              groups={taskGroups}
+              collapsed={preferences.collapsed}
+              today={data.today}
+              weekEnd={data.weekEnd}
+              busy={quick.busy}
+              canWrite={(task) => task.assigneeInProject || bootstrap?.user?.role === "admin"}
+              groupDot={(task) => (((groupOrders.get(task.project.groupId) ?? 1) - 1) % 6) + 1}
+              onToggleGroup={preferences.toggleGroup}
+              onComplete={(task) => void quick.setStatus(task, "done")}
+              onDueChange={(task, dueDate) => void quick.setDueDate(task, dueDate)}
+              onOpen={(task) => openProject(task.project.id, task.id)}
+            />
+          )}
+        </section>
+
+        <section className="overview-panel" aria-labelledby="overview-progress-title">
+          <div className="overview-panel-header">
+            <h2 id="overview-progress-title" className="overview-panel-title">
+              项目进度
+            </h2>
+            <div className="segmented" role="group" aria-label="项目范围">
+              {scopes.map((item) => (
+                <button
+                  type="button"
+                  key={item.key}
+                  className={`segmented-item${scope === item.key ? " is-active" : ""}`}
+                  aria-pressed={scope === item.key}
+                  onClick={() => setScope(item.key)}
+                >
+                  {item.label}
+                </button>
               ))}
             </div>
+          </div>
+          {projects.isError ? (
+            <p className="overview-panel-empty">无法加载项目，请稍后重试。</p>
+          ) : projects.isLoading ? (
+            <p className="overview-panel-empty">正在加载项目…</p>
+          ) : current.items.length === 0 ? (
+            <p className="overview-panel-empty">这里没有项目</p>
+          ) : (
+            current.items.slice(0, PROGRESS_LIMIT).map((project) => {
+              const tone = riskTone(project.risk.level);
+              return (
+                <button
+                  type="button"
+                  className="progress-item"
+                  key={project.id}
+                  onClick={() => openProject(project.id)}
+                >
+                  <span className="progress-item-head">
+                    <span className="progress-item-name" title={project.name}>
+                      {project.name}
+                    </span>{" "}
+                    <span className="progress-item-days mono">{daysText(project)}</span>
+                  </span>
+                  <ProgressBar
+                    progress={project.progress}
+                    timeProgress={project.risk.timeProgress}
+                    tone={tone}
+                  />
+                  {needsAttention(project) ? (
+                    <span className={`progress-item-reason progress-item-reason--${tone}`}>
+                      {riskLabels[project.risk.level]} · {project.risk.reason}
+                    </span>
+                  ) : null}
+                </button>
+              );
+            })
           )}
-          {attentionTotal > 10 ? (
-            <Link className="overview-panel-link" to="/projects?quick=attention">
-              查看全部需关注项目 ({attentionTotal})
+          {current.items.length > PROGRESS_LIMIT ? (
+            <Link className="overview-panel-link" to={current.to}>
+              查看全部 {current.items.length} 个项目
             </Link>
           ) : null}
         </section>
-
-        <div className="overview-side-stack">
-          <section className="overview-panel" aria-labelledby="overview-due-title">
-            <div className="overview-panel-header">
-              <h2 id="overview-due-title" className="overview-panel-title">
-                本周到期
-                <span className="tag mono">
-                  {shortDate(data.weekStart)} — {shortDate(data.weekEnd)}
-                </span>
-              </h2>
-              <span className="overview-panel-hint mono">{data.dueThisWeek.length} 项</span>
-            </div>
-            {data.dueThisWeek.length === 0 ? (
-              <div className="drawer-empty">本周没有到期的项目</div>
-            ) : (
-              <div className="overview-attention-list">
-                {data.dueThisWeek.map((project) => (
-                  <div
-                    className="overview-attention-row overview-attention-row--compact"
-                    key={project.id}
-                  >
-                    <div className="overview-row-main">
-                      <div className="overview-row-title">
-                        <ProjectName project={project} onOpen={() => openProject(project.id)} />
-                        <span className={`risk-badge ${riskTone(project.risk.level)}`}>
-                          {riskIcon(project.risk.level)}
-                          {riskLabels[project.risk.level]}
-                        </span>
-                      </div>
-                      <span className="overview-row-meta overview-row-meta--inline">
-                        {groupNames.get(project.groupId) ?? "—"} · 进度{" "}
-                        <span className="mono">{project.progress}%</span> · 未完成任务{" "}
-                        <span className="mono">{project.openTaskCount}</span> ·{" "}
-                        <span className="mono">{formatDate(project.dueDate)}</span>
-                      </span>
-                    </div>
-                    <span className="user-chip overview-owner">
-                      <span className={avatarClass(project.owner.id)} aria-hidden="true">
-                        {Array.from(project.owner.displayName)[0] ?? "?"}
-                      </span>
-                      <span>{project.owner.displayName}</span>
-                    </span>
-                  </div>
-                ))}
-              </div>
-            )}
-          </section>
-
-          <section className="overview-panel" aria-labelledby="overview-my-tasks-title">
-            <div className="overview-panel-header">
-              <h2 id="overview-my-tasks-title" className="overview-panel-title">
-                我的待办任务
-                <span className="overview-count">{data.kpis.myOpenTasks}</span>
-              </h2>
-              <div className="overview-panel-actions">
-                <button
-                  type="button"
-                  className="overview-panel-toggle"
-                  aria-expanded={!myTasksCollapsed}
-                  aria-controls="overview-my-tasks-body"
-                  aria-label={myTasksCollapsed ? "展开我的待办任务" : "折叠我的待办任务"}
-                  onClick={toggleMyTasks}
-                >
-                  {myTasksCollapsed ? "展开" : "折叠"}
-                  <ChevronDown size={14} strokeWidth={1.75} aria-hidden="true" />
-                </button>
-                <Link className="overview-panel-link" to="/my-tasks">
-                  查看全部我的任务 ({data.kpis.myOpenTasks})
-                </Link>
-              </div>
-            </div>
-            {data.myTasks.length === 0 ? (
-              <div className="drawer-empty">当前没有待办任务</div>
-            ) : myTasksCollapsed ? null : (
-              <div id="overview-my-tasks-body" className="task-list overview-task-list">
-                {data.myTasks.map((task) => {
-                  const due = dueText(task.dueDate, data.today);
-                  return (
-                    <div className="task-row overview-task-row" key={task.id}>
-                      <div className="overview-task-main">
-                        <input
-                          type="checkbox"
-                          className="task-checkbox"
-                          aria-label={`完成任务：${task.title}`}
-                          disabled={busyID === task.id}
-                          onChange={() => void completeTask(task)}
-                        />
-                        <div className="overview-task-text">
-                          <span className="overview-task-title" title={task.title}>
-                            {task.title}
-                          </span>
-                          <button
-                            type="button"
-                            className="overview-task-project"
-                            onClick={() => openProject(task.project.id, task.id)}
-                          >
-                            {task.project.name}
-                          </button>
-                        </div>
-                      </div>
-                      <div className="task-meta">
-                        <span className={`priority-badge priority-badge--${task.priority}`}>
-                          优先级·{priorityLabels[task.priority]}
-                        </span>
-                        <span className={`overview-due overview-due--${due.tone}`}>{due.text}</span>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </section>
-        </div>
       </div>
+      <UndoNotice notice={quick.notice} onHold={quick.setHeld} />
     </div>
   );
 }

@@ -3,6 +3,7 @@ import { LoaderCircle, TriangleAlert, X } from "lucide-react";
 import { useRef, useState, type FormEvent } from "react";
 
 import { ApiError, apiFetch } from "@/api/client";
+import { statusForProgress } from "@/app/projectProgress";
 import type {
   DirectoryResponse,
   GroupListResponse,
@@ -327,7 +328,17 @@ export function ProjectDialog({
   }
 
   function update(field: keyof ProjectForm, value: string) {
-    setForm((current) => ({ ...current, [field]: value }));
+    setForm((current) => {
+      const next = { ...current, [field]: value };
+      const progress = Number(value);
+      if (field === "progress" && value !== "" && Number.isInteger(progress)) {
+        next.status = statusForProgress(current.status, progress);
+      }
+      if (field === "status" && value === "done") {
+        next.progress = "100";
+      }
+      return next;
+    });
     setErrors((current) => {
       if (!current[field]) {
         return current;

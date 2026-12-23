@@ -7,6 +7,7 @@ import { ApiError, apiFetch } from "@/api/client";
 import type { Bootstrap, LoginResponse } from "@/api/types";
 import { AuthLayout } from "@/auth/AuthLayout";
 import { useAuth } from "@/auth/auth-context";
+import { isCloud } from "@/lib/deployment";
 
 interface LoginForm {
   username: string;
@@ -136,13 +137,16 @@ export function LoginPage() {
   const describedBy = error || disabled ? "login-error" : locked ? "login-locked" : undefined;
 
   return (
-    <AuthLayout brandName={bootstrap?.teamName ?? undefined} tag="ProjectHub 局域网版">
+    <AuthLayout
+      brandName={bootstrap?.teamName ?? undefined}
+      tag={isCloud ? "ProjectHub 云端版" : "ProjectHub 局域网版"}
+    >
       <section className="auth-card" aria-labelledby="login-title">
         <div className="auth-heading">
           <h1 id="login-title" className="page-title">
             成员登录
           </h1>
-          <p className="auth-copy">请输入管理员分配的局域网账号登录工作区。</p>
+          <p className="auth-copy">请输入管理员分配的账号登录工作区。</p>
         </div>
 
         {message ? (

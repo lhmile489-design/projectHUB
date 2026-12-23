@@ -381,6 +381,7 @@ test("M3-01 任务创建、编辑、快捷操作与移除成员确认", async ({
   await expect(drawer.getByText("Task Edited")).toBeVisible();
 
   await drawer.getByRole("checkbox", { name: "完成任务：Task Edited" }).click();
+  await drawer.getByRole("button", { name: /^已完成 1/ }).click();
   await expect(drawer.getByRole("checkbox", { name: "取消完成任务：Task Edited" })).toBeChecked();
 
   await drawer.getByRole("button", { name: "Task Edited", exact: true }).click();
@@ -522,28 +523,49 @@ test("M3-03 我的任务分桶、完成切换与地址参数抽屉", async ({ pa
   await memberPage.goto(`${baseURL}/my-tasks`);
   await expect(memberPage.getByRole("heading", { name: "我的任务" })).toBeVisible();
 
-  const overdue = memberPage.getByRole("region", { name: "已逾期" });
-  const todayBucket = memberPage.getByRole("region", { name: "今天到期" });
-  const later = memberPage.getByRole("region", { name: "更晚" });
-  const unscheduled = memberPage.getByRole("region", { name: "未排期" });
+  const overdue = memberPage.getByRole("group", { name: "已逾期" });
+  const todayBucket = memberPage.getByRole("group", { name: "今天" });
+  const later = memberPage.getByRole("group", { name: "以后" });
+  const unscheduled = memberPage.getByRole("group", { name: "未排期" });
   await expect(overdue.getByText("Mine Overdue")).toBeVisible();
   await expect(todayBucket.getByText("Mine Today")).toBeVisible();
   await expect(later.getByText("Mine Later")).toBeVisible();
   await expect(unscheduled.getByText("Mine Unscheduled")).toBeVisible();
-  await expect(memberPage.getByRole("region", { name: /本周内/ })).toHaveCount(0);
+  await expect(memberPage.getByRole("group", { name: "本周" })).toHaveCount(0);
 
   const status = overdue.getByLabel("任务状态：Mine Overdue");
   await status.selectOption("doing");
   await expect(status).toHaveValue("doing");
 
-  await todayBucket.getByRole("checkbox", { name: "完成任务：Mine Today" }).click();
-  await expect(memberPage.getByText("Mine Today")).toHaveCount(0);
-  await memberPage.getByRole("tab", { name: /最近 30 天已完成/ }).click();
-  await expect(memberPage.getByRole("table", { name: "最近 30 天已完成的任务" })).toBeVisible();
-  await expect(memberPage.getByRole("cell", { name: "Mine Today" })).toBeVisible();
-  await memberPage.getByRole("tab", { name: /未完成/ }).click();
+  await memberPage.getByRole("button", { name: "按项目" }).click();
+  await expect(
+    memberPage.getByRole("group", { name: "My Tasks Project" }).getByRole("listitem"),
+  ).toHaveCount(4);
+  await memberPage.reload();
+  await expect(memberPage.getByRole("button", { name: "按项目" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await memberPage.getByRole("button", { name: "按时间" }).click();
 
-  await overdue.getByRole("button", { name: "My Tasks Project" }).click();
+  // 改期后移到对应分组，撤销后移回。
+  await unscheduled.getByRole("button", { name: "修改截止日期：Mine Unscheduled" }).click();
+  await memberPage
+    .getByRole("dialog", { name: "修改截止日期" })
+    .getByRole("button", { name: /^今天/ })
+    .click();
+  await expect(todayBucket.getByText("Mine Unscheduled")).toBeVisible();
+  await memberPage.getByRole("button", { name: "撤销" }).click();
+  await expect(unscheduled.getByText("Mine Unscheduled")).toBeVisible();
+
+  await todayBucket.getByRole("checkbox", { name: "完成任务：Mine Today" }).click();
+  await expect(memberPage.getByText("Mine Today", { exact: true })).toHaveCount(0);
+  const doneGroup = memberPage.getByRole("group", { name: "最近 30 天已完成" });
+  await doneGroup.getByRole("button", { name: /^最近 30 天已完成 \d+/ }).click();
+  await expect(doneGroup.getByText("Mine Today", { exact: true })).toBeVisible();
+  await expect(doneGroup.getByText(/完成$/).first()).toBeVisible();
+
+  await overdue.getByRole("button", { name: "Mine Overdue", exact: true }).click();
   await expect(memberPage).toHaveURL(new RegExp(`project=${projectID}`));
   const drawer = memberPage.getByRole("dialog", { name: "My Tasks Project" });
   await expect(drawer).toBeVisible();
@@ -551,10 +573,6 @@ test("M3-03 我的任务分桶、完成切换与地址参数抽屉", async ({ pa
   await drawer.getByRole("button", { name: "关闭项目详情" }).click();
   await expect(memberPage).not.toHaveURL(/project=/);
   await expect(memberPage.getByRole("heading", { name: "我的任务" })).toBeVisible();
-  await expect(memberPage.getByRole("tab", { name: /未完成/ })).toHaveAttribute(
-    "aria-selected",
-    "true",
-  );
 
   await memberPage.goto(`${baseURL}/projects?project=${projectID}`);
   await expect(memberPage.getByRole("dialog", { name: "My Tasks Project" })).toBeVisible();
@@ -590,9 +608,9 @@ test("M3 闭环：成员建任务、我的任务处理、追加进展并完成",
   await expect(drawer.getByText("Loop Task")).toBeVisible();
 
   await memberPage.goto(`${baseURL}/my-tasks`);
-  const todayBucket = memberPage.getByRole("region", { name: "今天到期" });
+  const todayBucket = memberPage.getByRole("group", { name: "今天" });
   await expect(todayBucket.getByText("Loop Task")).toBeVisible();
-  await todayBucket.getByRole("button", { name: "M3 Loop Project" }).click();
+  await todayBucket.getByRole("button", { name: "Loop Task", exact: true }).click();
   const loopDrawer = memberPage.getByRole("dialog", { name: "M3 Loop Project" });
   await expect(loopDrawer).toBeVisible();
   await memberPage.getByLabel("进展类型").selectOption("progress");
@@ -603,7 +621,7 @@ test("M3 闭环：成员建任务、我的任务处理、追加进展并完成",
   await expect(memberPage.getByRole("heading", { name: "我的任务" })).toBeVisible();
 
   await memberPage.getByRole("checkbox", { name: "完成任务：Loop Task" }).click();
-  await expect(memberPage.getByText("Loop Task")).toHaveCount(0);
+  await expect(memberPage.getByText("Loop Task", { exact: true })).toHaveCount(0);
   const openTaskCount = await memberPage.evaluate(async (id) => {
     const response = await fetch("/api/projects");
     const body = (await response.json()) as {
@@ -643,59 +661,71 @@ test("M4-01 总览 KPI、跳转、抽屉与完成任务", async ({ page }) => {
 
   await page.goto(`${baseURL}/`);
   await expect(page.locator('[data-ready="overview"]')).toBeVisible();
-  for (const label of [
-    "进行中项目",
-    "需关注项目",
-    "本周到期项目",
-    "逾期任务",
-    "我的未完成任务",
-    "平均进度",
-  ]) {
-    await expect(page.locator(".kpi-grid").getByText(label, { exact: true })).toBeVisible();
+  for (const label of ["进行中项目", "需关注", "本周到期", "逾期任务", "平均进度"]) {
+    await expect(page.locator(".kpi-strip").getByText(label, { exact: true })).toBeVisible();
   }
-  await expect(page.locator(".summary-strip-main")).toContainText("已逾期");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^今天有 \d+ 个任务要处理$/);
+  await expect(page.locator(".overview-conclusion")).toContainText("已逾期");
 
-  const myTasksPanel = page
-    .locator(".overview-panel")
-    .filter({ has: page.getByRole("heading", { name: /我的待办任务/ }) });
-  await expect(myTasksPanel).toBeVisible();
-  await myTasksPanel.getByRole("button", { name: "折叠我的待办任务" }).click();
-  await expect(myTasksPanel.getByRole("button", { name: "展开我的待办任务" })).toBeVisible();
-  await expect(myTasksPanel.locator("#overview-my-tasks-body")).toHaveCount(0);
-  await page.reload();
-  await expect(page.locator('[data-ready="overview"]')).toBeVisible();
-  const collapsedPanel = page
-    .locator(".overview-panel")
-    .filter({ has: page.getByRole("heading", { name: /我的待办任务/ }) });
-  await expect(collapsedPanel.getByRole("button", { name: "展开我的待办任务" })).toBeVisible();
-  await collapsedPanel.getByRole("button", { name: "展开我的待办任务" }).click();
-  await expect(collapsedPanel.locator("#overview-my-tasks-body")).toHaveCount(1);
-
-  const myKPI = page.locator(".overview-kpi").filter({ hasText: "我的未完成任务" });
-  const before = Number(await myKPI.locator(".overview-kpi-value").innerText());
+  const todo = page.getByRole("region", { name: /我的待办/ });
+  const count = todo.locator(".todo-count");
+  const before = Number(await count.innerText());
   expect(before).toBeGreaterThanOrEqual(2);
+  await expect(todo.getByRole("button", { name: /^已逾期/ })).toBeVisible();
+
+  // 分组可折叠，刷新后保持。
+  const todayHeader = todo.getByRole("button", { name: /^今天 \d+/ });
+  await expect(todo.getByText("Overview Task Today")).toBeVisible();
+  await todayHeader.click();
+  await expect(todo.getByText("Overview Task Today")).toHaveCount(0);
+  await page.reload();
+  await expect(todayHeader).toHaveAttribute("aria-expanded", "false");
+  await todayHeader.click();
+  await expect(todo.getByText("Overview Task Today")).toBeVisible();
+
+  await todo.getByRole("button", { name: "按项目" }).click();
+  await expect(todo.getByRole("button", { name: /^Overdue Project \d+/ })).toBeVisible();
+  await todo.getByRole("button", { name: "按时间" }).click();
 
   await page
-    .locator(".kpi-grid")
-    .getByRole("link", { name: /需关注项目/ })
+    .locator(".kpi-strip")
+    .getByRole("link", { name: /需关注/ })
     .click();
   await expect(page).toHaveURL(/\/projects\?quick=attention$/);
   await page.goBack();
   await expect(page.locator('[data-ready="overview"]')).toBeVisible();
 
-  await page
-    .locator(".overview-attention-list")
-    .getByRole("button", { name: "Overdue Project" })
-    .click();
+  const progress = page.getByRole("region", { name: "项目进度" });
+  await expect(progress.locator(".progress-item").first()).toContainText("已逾期");
+  await progress.getByRole("button", { name: /^需关注/ }).click();
+  await progress.getByRole("button", { name: /^Overdue Project/ }).click();
   await expect(page).toHaveURL(/project=\d+/);
   const drawer = page.getByRole("dialog", { name: "Overdue Project" });
   await expect(drawer).toBeVisible();
   await drawer.getByRole("button", { name: "关闭项目详情" }).click();
   await expect(page).not.toHaveURL(/project=/);
 
-  await page.getByRole("checkbox", { name: "完成任务：Overview Task Today" }).click();
-  await expect(page.getByText("Overview Task Today")).toHaveCount(0);
-  await expect(myKPI.locator(".overview-kpi-value")).toHaveText(String(before - 1));
+  // 点日期改期，可撤销。
+  const due = todo.getByRole("button", { name: "修改截止日期：Overview Task Today" });
+  await expect(due).toHaveText("今天");
+  await due.click();
+  await page
+    .getByRole("dialog", { name: "修改截止日期" })
+    .getByRole("button", { name: /^明天/ })
+    .click();
+  await expect(due).toHaveText("明天");
+  await page.getByRole("button", { name: "撤销" }).click();
+  await expect(due).toHaveText("今天");
+
+  // 完成任务，可撤销。
+  await todo.getByRole("checkbox", { name: "完成任务：Overview Task Today" }).click();
+  await expect(todo.getByText("Overview Task Today")).toHaveCount(0);
+  await expect(count).toHaveText(String(before - 1));
+  await page.getByRole("button", { name: "撤销" }).click();
+  await expect(todo.getByText("Overview Task Today")).toBeVisible();
+  await expect(count).toHaveText(String(before));
+  await todo.getByRole("checkbox", { name: "完成任务：Overview Task Today" }).click();
+  await expect(count).toHaveText(String(before - 1));
 });
 
 test("M4-02 筛选、条件记忆、侧栏计数与全局搜索", async ({ page }) => {
@@ -707,7 +737,7 @@ test("M4-02 筛选、条件记忆、侧栏计数与全局搜索", async ({ page 
   // M4-01 item 9: the attention KPI count equals the filtered project rows.
   await page.goto(`${baseURL}/`);
   await page.locator('[data-ready="overview"]').waitFor();
-  const attentionKPI = page.locator(".overview-kpi").filter({ hasText: "需关注项目" });
+  const attentionKPI = page.locator(".overview-kpi").filter({ hasText: "需关注" });
   const attention = Number(await attentionKPI.locator(".overview-kpi-value").innerText());
   await attentionKPI.click();
   await expect(page).toHaveURL(/\/projects\?quick=attention$/);
@@ -716,7 +746,7 @@ test("M4-02 筛选、条件记忆、侧栏计数与全局搜索", async ({ page 
 
   await page.goto(`${baseURL}/`);
   await page.locator('[data-ready="overview"]').waitFor();
-  const dueKPI = page.locator(".overview-kpi").filter({ hasText: "本周到期项目" });
+  const dueKPI = page.locator(".overview-kpi").filter({ hasText: "本周到期" });
   const due = Number(await dueKPI.locator(".overview-kpi-value").innerText());
   await dueKPI.click();
   await expect(page).toHaveURL(/\/projects\?quick=dueThisWeek$/);
@@ -1313,6 +1343,10 @@ test("M5-03 冲突弹窗、未知新建、权限/删除/回收站异常", async 
   await expect(page.getByRole("dialog", { name: "M3 Loop Project" })).toBeVisible();
   await page
     .getByRole("dialog", { name: "M3 Loop Project" })
+    .getByRole("button", { name: /^已完成 \d+/ })
+    .click();
+  await page
+    .getByRole("dialog", { name: "M3 Loop Project" })
     .getByRole("button", {
       name: changedTitle,
       exact: true,
@@ -1900,6 +1934,284 @@ test("AC05 唯一管理员不能停用或降级自己", async ({ page }) => {
   expect(disable.status).toBe(409);
   expect(disable.body.error.code).toBe("RULE_VIOLATION");
   expect(disable.body.error.details.rule).toBe("self_disable");
+});
+
+test("M7.6-01 详情抽屉拖动调整进度：拖动、键盘、冲突与只读", async ({ page, browser }) => {
+  await login(page, "admin", adminPassword);
+  await expect(page).toHaveURL(/\/$/);
+  const projectID = await page.evaluate(async () => {
+    const created = await fetch("/api/projects", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        requestId: crypto.randomUUID(),
+        name: "进度拖动项目",
+        groupId: 1,
+        ownerId: 1,
+        progress: 20,
+      }),
+    });
+    return ((await created.json()) as { id: number }).id;
+  });
+  const readProgress = () =>
+    page.evaluate(
+      async (id) =>
+        ((await (await fetch(`/api/projects/${id}`)).json()) as { progress: number }).progress,
+      projectID,
+    );
+  const patches: string[] = [];
+  page.on("request", (request) => {
+    if (request.method() === "PATCH") patches.push(request.postData() ?? "");
+  });
+
+  await page.goto(`${baseURL}/projects?project=${projectID}`);
+  const drawer = page.getByRole("dialog", { name: "进度拖动项目" });
+  const slider = drawer.getByRole("slider", { name: "整体进度" });
+  await expect(slider).toHaveValue("20");
+
+  const box = (await slider.boundingBox())!;
+  const drawerBox = (await drawer.boundingBox())!;
+  expect(box.width).toBeGreaterThan(drawerBox.width * 0.5);
+  await page.mouse.move(box.x + box.width * 0.2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.5, box.y + box.height / 2, { steps: 8 });
+  await page.mouse.move(box.x + box.width * 0.7, box.y + box.height / 2, { steps: 8 });
+  expect(patches).toHaveLength(0);
+  const dragged = Number(await slider.inputValue());
+  expect(dragged).toBeGreaterThan(65);
+  expect(dragged).toBeLessThan(75);
+  await page.mouse.up();
+  await expect(drawer.getByText("已保存")).toBeVisible();
+  expect(patches).toHaveLength(1);
+  expect(await readProgress()).toBe(dragged);
+  await expect(drawer.locator(".progress-panel-value")).toHaveText(`${dragged}%`);
+
+  await slider.focus();
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowRight");
+  await expect.poll(readProgress).toBe(dragged + 3);
+  expect(patches).toHaveLength(2);
+  await page.reload();
+  await expect(slider).toHaveValue(String(dragged + 3));
+
+  await page.route(`**/api/projects/${projectID}`, async (route) => {
+    if (route.request().method() !== "PATCH") return route.fallback();
+    const body = route.request().postDataJSON() as { baseVersion: number };
+    await route.continue({
+      postData: JSON.stringify({ ...body, baseVersion: body.baseVersion - 1 }),
+    });
+  });
+  await slider.focus();
+  await page.keyboard.press("Home");
+  await expect(drawer.getByRole("alert")).toContainText("刚被其他人更新");
+  await expect(slider).toHaveValue(String(dragged + 3));
+  expect(await readProgress()).toBe(dragged + 3);
+  await page.unroute(`**/api/projects/${projectID}`);
+
+  const viewerContext = await browser.newContext();
+  const viewerPage = await viewerContext.newPage();
+  await login(viewerPage, "viewer-member", memberNewPassword);
+  await expect(viewerPage).toHaveURL(/\/$/);
+  await viewerPage.goto(`${baseURL}/projects?project=${projectID}`);
+  const viewerDrawer = viewerPage.getByRole("dialog", { name: "进度拖动项目" });
+  await expect(viewerDrawer.locator(".progress-panel-value")).toHaveText(`${dragged + 3}%`);
+  await expect(viewerDrawer.getByText("由负责人维护")).toBeVisible();
+  await expect(viewerDrawer.getByRole("slider")).toHaveCount(0);
+  await viewerContext.close();
+});
+
+test("M7.6-03 项目卡片、详情内快速加任务、改期与已完成折叠", async ({ page, browser }) => {
+  await login(page, "admin", adminPassword);
+  await expect(page).toHaveURL(/\/$/);
+  const { projectID, today } = await page.evaluate(async () => {
+    const now = ((await (await fetch("/api/bootstrap")).json()) as { today: string }).today;
+    const shift = (days: number) =>
+      new Date(Date.parse(now) + days * 86_400_000).toISOString().slice(0, 10);
+    const created = await fetch("/api/projects", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        requestId: crypto.randomUUID(),
+        name: "改版验证项目",
+        groupId: 1,
+        ownerId: 1,
+        progress: 50,
+        startDate: shift(-10),
+        dueDate: shift(30),
+      }),
+    });
+    return { projectID: ((await created.json()) as { id: number }).id, today: now };
+  });
+
+  await page.goto(`${baseURL}/projects?view=kanban&group=&quick=&q=`);
+  const card = page.getByRole("button", { name: "改版验证项目", exact: true });
+  await expect(card).toBeVisible();
+  await expect(card.getByText("正常")).toHaveCount(0);
+  await expect(card.getByText("进行中")).toHaveCount(0);
+  // 进度领先时间时不显示时间底色，落后时才显示。
+  await expect(card.locator(".progress-time")).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Overdue Project", exact: true }).locator(".progress-time"),
+  ).toHaveCount(1);
+  await expect(
+    page
+      .getByRole("button", { name: "Overdue Project", exact: true })
+      .getByText("已逾期", { exact: true }),
+  ).toBeVisible();
+
+  await card.click();
+  const drawer = page.getByRole("dialog", { name: "改版验证项目" });
+  await expect(drawer).toBeVisible();
+  await expect.poll(async () => Math.round((await drawer.boundingBox())?.width ?? 0)).toBe(1000);
+  await expect(drawer.getByText("暂无链接")).toHaveCount(0);
+
+  const quickAdd = drawer.getByLabel("快速添加任务");
+  await quickAdd.fill("   ");
+  await quickAdd.press("Enter");
+  await quickAdd.fill("快速任务");
+  await quickAdd.press("Enter");
+  await quickAdd.press("Enter");
+  await expect(drawer.getByRole("button", { name: "快速任务", exact: true })).toHaveCount(1);
+  await expect(quickAdd).toHaveValue("");
+  await expect(quickAdd).toBeFocused();
+  const created = await page.evaluate(async (id) => {
+    const detail = (await (await fetch(`/api/projects/${id}`)).json()) as {
+      tasks: { id: number; title: string; assignee: { id: number } | null; status: string }[];
+    };
+    return detail.tasks;
+  }, projectID);
+  expect(created).toHaveLength(1);
+  expect(created[0]).toMatchObject({ title: "快速任务", status: "todo", assignee: { id: 1 } });
+
+  const due = drawer.getByRole("button", { name: "修改截止日期：快速任务" });
+  await expect(due).toHaveText("未排期");
+  await due.click();
+  const menu = page.getByRole("dialog", { name: "修改截止日期" });
+  await expect(menu).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(menu).toHaveCount(0);
+  await expect(drawer).toBeVisible();
+  await due.click();
+  await menu.getByLabel("选择其他日期").fill(addDays(today, 40));
+  await menu.getByRole("button", { name: "确定" }).click();
+  await expect(due).toContainText(addDays(today, 40).slice(5));
+
+  await drawer.getByLabel("任务状态：快速任务").selectOption("doing");
+  await expect(drawer.getByLabel("任务状态：快速任务")).toHaveValue("doing");
+  await drawer.getByRole("checkbox", { name: "完成任务：快速任务" }).click();
+  await expect(drawer.getByText("快速任务", { exact: true })).toHaveCount(0);
+  await page.getByRole("button", { name: "撤销" }).click();
+  await expect(drawer.getByLabel("任务状态：快速任务")).toHaveValue("doing");
+  await drawer.getByRole("checkbox", { name: "完成任务：快速任务" }).click();
+  const done = drawer.getByRole("button", { name: /^已完成 1/ });
+  await expect(done).toHaveAttribute("aria-expanded", "false");
+
+  // 地址指向已完成任务时自动展开并定位。
+  await page.goto(`${baseURL}/projects?project=${projectID}&task=${created[0]!.id}`);
+  await expect(done).toHaveAttribute("aria-expanded", "true");
+  await expect(drawer.getByRole("checkbox", { name: "取消完成任务：快速任务" })).toBeChecked();
+
+  const viewerContext = await browser.newContext();
+  const viewerPage = await viewerContext.newPage();
+  await login(viewerPage, "viewer-member", memberNewPassword);
+  await expect(viewerPage).toHaveURL(/\/$/);
+  await viewerPage.goto(`${baseURL}/projects?project=${projectID}`);
+  const viewerDrawer = viewerPage.getByRole("dialog", { name: "改版验证项目" });
+  await expect(viewerDrawer.getByText("只读模式")).toBeVisible();
+  await expect(viewerDrawer.getByLabel("快速添加任务")).toHaveCount(0);
+  await expect(viewerDrawer.getByRole("button", { name: /修改截止日期/ })).toHaveCount(0);
+  await viewerContext.close();
+});
+
+test("M7.6-05 拖到 100% 联动完成状态、可拖回，详情内直接改状态", async ({ page }) => {
+  await login(page, "admin", adminPassword);
+  await expect(page).toHaveURL(/\/$/);
+  const create = (name: string, task: string | null) =>
+    page.evaluate(
+      async ({ projectName, taskTitle }) => {
+        const post = async (url: string, body: object) => {
+          const response = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ requestId: crypto.randomUUID(), ...body }),
+          });
+          if (!response.ok) throw new Error(await response.text());
+          return ((await response.json()) as { id: number }).id;
+        };
+        const id = await post("/api/projects", {
+          name: projectName,
+          groupId: 1,
+          ownerId: 1,
+          progress: 95,
+        });
+        if (taskTitle) await post(`/api/projects/${id}/tasks`, { title: taskTitle });
+        return id;
+      },
+      { projectName: name, taskTitle: task },
+    );
+  const read = (id: number) =>
+    page.evaluate(async (projectID) => {
+      const detail = (await (await fetch(`/api/projects/${projectID}`)).json()) as {
+        progress: number;
+        status: string;
+      };
+      return `${detail.progress}/${detail.status}`;
+    }, id);
+
+  // 没有未完成任务：直接完成。
+  const clean = await create("联动无任务项目", null);
+  await page.goto(`${baseURL}/projects?project=${clean}`);
+  let drawer = page.getByRole("dialog", { name: "联动无任务项目" });
+  let slider = drawer.getByRole("slider", { name: "整体进度" });
+  await slider.focus();
+  await page.keyboard.press("End");
+  await expect.poll(() => read(clean)).toBe("100/done");
+  await expect(drawer.getByLabel("项目状态")).toHaveValue("done");
+  // 完成后拖回：恢复为进行中。
+  await expect(slider).toHaveValue("100");
+  await slider.focus();
+  await page.keyboard.press("ArrowLeft");
+  await expect.poll(() => read(clean)).toBe("99/active");
+  await expect(drawer.getByLabel("项目状态")).toHaveValue("active");
+
+  // 有未完成任务：先确认。
+  const busy = await create("联动有任务项目", "还没做完");
+  await page.goto(`${baseURL}/projects?project=${busy}`);
+  drawer = page.getByRole("dialog", { name: "联动有任务项目" });
+  slider = drawer.getByRole("slider", { name: "整体进度" });
+  const confirm = page.getByRole("dialog", { name: "标记项目完成？" });
+  await slider.focus();
+  await page.keyboard.press("End");
+  await expect(confirm).toContainText("还有 1 个未完成任务");
+  await page.keyboard.press("Escape");
+  await expect(confirm).toHaveCount(0);
+  await expect(drawer).toBeVisible();
+  await expect(slider).toHaveValue("95");
+  expect(await read(busy)).toBe("95/active");
+
+  await slider.focus();
+  await page.keyboard.press("End");
+  await confirm.getByRole("button", { name: "只保存进度" }).click();
+  await expect.poll(() => read(busy)).toBe("100/active");
+  // 已是 100% 但未完成的项目，可以补标完成。
+  await drawer.getByRole("button", { name: "标记为已完成" }).click();
+  await confirm.getByRole("button", { name: "仍要标记完成" }).click();
+  await expect.poll(() => read(busy)).toBe("100/done");
+
+  await drawer.getByLabel("项目状态").selectOption("paused");
+  await expect.poll(() => read(busy)).toBe("100/paused");
+  await drawer.getByLabel("项目状态").selectOption("done");
+  await confirm.getByRole("button", { name: "仍要标记完成" }).click();
+  await expect.poll(() => read(busy)).toBe("100/done");
+
+  // 编辑弹窗里两个字段同样联动。
+  await drawer.getByRole("button", { name: "编辑" }).click();
+  await expect(page.locator("#project-status")).toHaveValue("done");
+  await page.locator("#project-progress").fill("80");
+  await expect(page.locator("#project-status")).toHaveValue("active");
+  await page.locator("#project-progress").fill("100");
+  await expect(page.locator("#project-status")).toHaveValue("done");
 });
 
 test("AC03 连续 5 次错误密码后锁定，锁定期内正确密码也不能登录", async ({ browser }) => {

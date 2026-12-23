@@ -41,6 +41,8 @@ import {
 } from "../projectFilters";
 import { ProjectDialog } from "./ProjectDialog";
 import { ProjectFilters } from "./projects/ProjectFilters";
+import { ProgressBar } from "../ProgressBar";
+import { CompleteProjectDialog } from "./project-detail/CompleteProjectDialog";
 import { ProjectsKanbanView } from "./projects/ProjectsKanbanView";
 
 const riskLabels: Record<RiskLevel, string> = {
@@ -339,7 +341,7 @@ export function ProjectsPage() {
           <h1 className="page-title">项目</h1>
           <span className="page-subtitle">
             共 <span className="mono">{filtered.length}</span> 个项目
-            {hasActiveFilters(filters) ? " · 已筛选" : " · 默认按时间风险排序"}
+            {hasActiveFilters(filters) ? " · 已筛选" : ""}
           </span>
         </div>
         <div className="projects-header-actions">
@@ -452,34 +454,32 @@ export function ProjectsPage() {
             <thead>
               <tr>
                 <th>项目</th>
-                <th className="col-group">分组</th>
                 <th>状态</th>
                 <th>负责人</th>
-                <th className="col-progress">进度</th>
+                <th>进度</th>
                 <th>截止</th>
-                <th className="col-days">剩余</th>
-                <th>风险</th>
-                <th className="col-num">未完成任务</th>
+                <th className="col-num">未完成</th>
+                <th>提醒</th>
               </tr>
             </thead>
             <tbody>
               {projects.isLoading ? (
                 <tr>
-                  <td colSpan={9} className="member-empty">
+                  <td colSpan={7} className="member-empty">
                     正在加载项目…
                   </td>
                 </tr>
               ) : null}
               {!projects.isLoading && items.length === 0 ? (
                 <tr>
-                  <td colSpan={9} className="member-empty">
+                  <td colSpan={7} className="member-empty">
                     还没有项目
                   </td>
                 </tr>
               ) : null}
               {!projects.isLoading && searching ? (
                 <tr>
-                  <td colSpan={9} className="member-empty">
+                  <td colSpan={7} className="member-empty">
                     正在搜索…
                   </td>
                 </tr>
@@ -491,10 +491,23 @@ export function ProjectsPage() {
                   Boolean(bootstrap?.user) &&
                   (bootstrap?.user?.role === "admin" || bootstrap?.user?.id === item.owner.id);
                 return (
-                  <tr key={item.id}>
+                  <tr
+                    key={item.id}
+                    className="project-table-row"
+                    onClick={(event) => {
+                      if (!(event.target as HTMLElement).closest("button, select")) {
+                        openDetail(item.id);
+                      }
+                    }}
+                  >
                     <td>
                       <div className="project-name-cell">
-                        <span className={`group-dot group-dot--${dot}`} aria-hidden="true" />
+                        <span
+                          className={`group-dot group-dot--${dot}`}
+                          role="img"
+                          aria-label={`分组：${group?.name ?? "—"}`}
+                          title={group?.name}
+                        />
                         <button
                           type="button"
                           className="project-name-button"
@@ -516,7 +529,6 @@ export function ProjectsPage() {
                         ) : null}
                       </div>
                     </td>
-                    <td className="col-group">{group?.name ?? "—"}</td>
                     <td>
                       {canEdit ? (
                         <select
@@ -555,37 +567,37 @@ export function ProjectsPage() {
                         ) : null}
                       </span>
                     </td>
-                    <td className="col-progress">
-                      <div className="project-progress">
-                        <div className="progress-track">
-                          <div
-                            className={`progress-fill progress-fill--${riskTone(item.risk.level).replace("risk-badge--", "")}`}
-                            style={{ width: `${item.progress}%` }}
-                          />
-                        </div>
-                        <span className="mono">{item.progress}%</span>
-                      </div>
-                    </td>
-                    <td className="mono">{formatDate(item.dueDate)}</td>
-                    <td
-                      className={`col-days ${
-                        item.risk.daysLeft !== null && item.risk.daysLeft < 0
-                          ? "project-days project-days--danger"
-                          : "project-days"
-                      }`}
-                    >
-                      {daysText(item)}
+                    <td>
+                      <ProgressBar
+                        progress={item.progress}
+                        timeProgress={item.risk.timeProgress}
+                        tone={riskTone(item.risk.level).replace("risk-badge--", "")}
+                      />
                     </td>
                     <td>
-                      <span
-                        className={`risk-badge ${riskTone(item.risk.level)}`}
-                        title={item.risk.reason}
-                      >
-                        {riskIcon(item.risk.level)}
-                        {riskLabels[item.risk.level]}
-                      </span>
+                      <span className="mono project-due">{formatDate(item.dueDate)}</span>
+                      {item.dueDate && item.status !== "done" ? (
+                        <span
+                          className={`project-due-note${item.risk.level === "overdue" ? " project-due-note--danger" : ""}`}
+                        >
+                          {daysText(item)}
+                        </span>
+                      ) : null}
                     </td>
                     <td className="mono col-num">{item.openTaskCount}</td>
+                    <td>
+                      {item.risk.level === "normal" ? (
+                        <span className="drawer-muted">—</span>
+                      ) : (
+                        <span
+                          className={`risk-badge ${riskTone(item.risk.level)}`}
+                          title={item.risk.reason}
+                        >
+                          {riskIcon(item.risk.level)}
+                          {riskLabels[item.risk.level]}
+                        </span>
+                      )}
+                    </td>
                   </tr>
                 );
               })}
@@ -603,41 +615,11 @@ export function ProjectsPage() {
         />
       ) : null}
       {quickConfirm ? (
-        <div className="session-dialog-overlay">
-          <section
-            className="session-dialog confirm-dialog"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="quick-confirm-title"
-          >
-            <header className="session-dialog-header">
-              <h2 id="quick-confirm-title" className="session-dialog-title">
-                标记项目完成？
-              </h2>
-            </header>
-            <div className="session-dialog-body">
-              <p className="auth-copy">
-                还有 {quickConfirm.count} 个未完成任务。确认后项目标记为已完成，进度设为 100%。
-              </p>
-            </div>
-            <footer className="session-dialog-footer">
-              <button
-                type="button"
-                className="auth-submit auth-submit--secondary"
-                onClick={() => setQuickConfirm(null)}
-              >
-                取消
-              </button>
-              <button
-                type="button"
-                className="auth-submit"
-                onClick={() => void quickStatus(quickConfirm.id, quickConfirm.status, true)}
-              >
-                仍要标记完成
-              </button>
-            </footer>
-          </section>
-        </div>
+        <CompleteProjectDialog
+          count={quickConfirm.count}
+          onCancel={() => setQuickConfirm(null)}
+          onConfirm={() => void quickStatus(quickConfirm.id, quickConfirm.status, true)}
+        />
       ) : null}
     </div>
   );
