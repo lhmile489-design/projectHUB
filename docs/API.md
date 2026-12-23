@@ -25,7 +25,7 @@
 | 写入可靠性 | 新建类请求必须带 `requestId`（UUID），重试复用同一值，服务端只处理一次。编辑弹窗保存带 `baseVersion`，只提交改过的字段，版本不符返回 `409 VERSION_CONFLICT`。快捷操作不比较版本。详见技术设计 4.3、4.4 |
 | 资源与失败 | 请求体上限 1 MB；前端请求超时 10 秒。超时的新建请求进入“保存结果未知，正在核实”，恢复连接后用同一 `requestId` 重发；超时的修改请求重新获取对象后再判断。除登录锁定外不做限流（局域网 20 人） |
 | 错误与诊断 | `message` 是可直接展示的中文，不含 SQL、路径、堆栈；`traceId` 同时写入服务端日志，用户反馈问题时提供；`500` 统一提示“保存失败，请稍后重试” |
-| 安全 | 所有非 GET 请求校验 `Origin` 与服务地址同源，否则 `403 ORIGIN_REJECTED`；只接受 JSON 请求体；响应头见技术设计第 5 节 |
+| 安全 | 所有非 GET 请求校验 `Origin` 与服务地址同源，否则 `403 ORIGIN_REJECTED`；配置了 `PUBLIC_ORIGIN`（反向代理部署）时改为与该固定地址比对，不读取 `X-Forwarded-*`，且 `https` 时会话 Cookie 带 `Secure`、响应带 HSTS；只接受 JSON 请求体；响应头见技术设计第 5 节 |
 
 ### 2.1 错误码
 
@@ -39,6 +39,8 @@
 | 403 | `PASSWORD_CHANGE_REQUIRED` | 须先修改密码 | — | 跳转强制改密页 |
 | 403 | `FORBIDDEN` | 无此操作权限（含编辑中途被移出项目） | — | “你没有权限执行此操作”，表单输入保留供复制 |
 | 403 | `ORIGIN_REJECTED` | 跨站请求 | — | 通用失败提示 |
+| 403 | `SETUP_TOKEN_INVALID` | （v1.1 草案）首次初始化口令缺失或错误 | `{"field": "setupToken"}` | 初始化页口令字段下方提示“初始化口令不正确”，保留其余输入 |
+| 429 | `RATE_LIMITED` | （v1.1 草案）同 IP 短时间请求登录或初始化过于频繁 | `{"retryAfterSeconds": 48}` | 提示“请求过于频繁，请约 N 秒后再试”并倒计时禁用提交；同时带 `Retry-After` 响应头 |
 | 404 | `NOT_FOUND` | 对象不存在、已删除或已进回收站 | `{"entity": "project", "trashedBy"?: {…}}` | “该对象已被删除”；项目被移入回收站时详情提示“该项目已被 X 移入回收站” |
 | 409 | `VERSION_CONFLICT` | 编辑期间对象已被他人修改 | `{"latest": <对象>, "updatedBy": UserRef, "updatedAt": "…"}` | 冲突提示（DESIGN 第 6 节）：前端用打开时的快照与 `latest` 比出对方改动的字段 |
 | 409 | `NAME_TAKEN` | 名称重复（项目、分组、用户名） | `{"field": "name"}` | 字段提示“已有同名项目”等 |
@@ -178,6 +180,7 @@
 
 - `GET /api/health`，无需登录。部署后确认服务可用（技术设计第 6 节）。
 - 成功 `200`：`{"status": "ok" | "degraded", "version": "1.0.0", "db": "ok" | "unavailable", "lastBackupAt": string | null}`。不返回任何业务数据。
+- （v1.1 草案，待确认 C4）：`cloud` 模式下默认可精简为 `{"status": "ok" | "degraded", "db": "ok" | "unavailable"}` 以减少公网信息暴露（见 PRD-云端部署第 6 节 C4）。
 
 #### SYS-02 启动信息
 
@@ -191,6 +194,8 @@
 | `today` | string | 服务端今天 |
 | `weekStart`、`weekEnd` | string | 本周周一、周日 |
 | `user` | Me \| null | 当前会话成员；未登录或会话无效为 `null`（不返回 401） |
+| `deploymentMode` | `"lan" \| "cloud"` | （v1.1 草案）当前部署模式；服务端配置了 `PUBLIC_ORIGIN` 为 `"cloud"`（生产须为 `https://`，`http://` 仅供本地反代测试），否则 `"lan"` |
+| `setupTokenRequired` | boolean | （v1.1 草案）尚未初始化且服务端设置了 `SETUP_TOKEN` 时为 `true`，初始化完成后恒为 `false` |
 
 #### SYS-03 首次初始化
 
@@ -204,17 +209,18 @@
 | `username` | string | 是 | 3–32 位，字母、数字、`_` `.` `-` | `"zhangsan"` |
 | `displayName` | string | 是 | 1–20 字符 | `"张三"` |
 | `password` | string | 是 | 8–64 字符，不能与用户名相同（不区分大小写）；“两次输入一致”由前端校验 | — |
+| `setupToken` | string | 条件必填 | （v1.1 草案）仅 `setupTokenRequired = true` 时必填，与服务端环境变量 `SETUP_TOKEN` 经 `SHA-256` 定长摘要后恒定时间比对；未开启时允许省略或空串 | — |
 
-- 成功 `201`：`{"user": Me}`，并下发会话 Cookie（自动登录）。副作用：创建工作区、默认分组“公司项目 / 日常工作 / 其他项目”、管理员账号（`mustChangePassword = false`）；不生成示例项目。
-- 失败：`409 ALREADY_INITIALIZED`（含两人同时提交时的后到者）、`400 VALIDATION_FAILED`。
+- 成功 `201`：`{"user": Me}`，并下发会话 Cookie（自动登录；HTTPS 模式下带 `Secure`）。副作用：创建工作区、默认分组“公司项目 / 日常工作 / 其他项目”、管理员账号（`mustChangePassword = false`）；不生成示例项目。
+- 失败：`409 ALREADY_INITIALIZED`（含两人同时提交时的后到者）、`400 VALIDATION_FAILED`、`403 SETUP_TOKEN_INVALID`（v1.1 草案）、`429 RATE_LIMITED`（v1.1 草案）。
 - 重放（2026-12-05 修订，用户 2026-12-05 回复“按建议修复”）：同一 `requestId` 重发返回 `200 {"user": Me, "replayed": true}`，**不下发会话 Cookie**；前端跳转登录页并提示“初始化已完成，请登录”。原因：本接口无需登录，重放签发会话会让任何拿到 `requestId` 的人获得管理员会话。判断顺序为先查请求标识、再查是否已初始化。
 
 #### AUTH-01 登录
 
 - `POST /api/auth/login`，无需登录（F02、AC03）。
 - 请求：`username`（string，不区分大小写）、`password`（string）。
-- 成功 `200`：`{"user": Me}`，下发 Cookie `ph_sid`。`mustChangePassword = true` 时前端进入强制改密页。
-- 失败：`401 LOGIN_FAILED`（用户名不存在也返回此码，不泄露账号是否存在）；`403 ACCOUNT_LOCKED`（`retryAfterSeconds`；锁定期内密码正确也返回）；`403 ACCOUNT_DISABLED`（仅在密码正确时返回，避免借此探测账号）。
+- 成功 `200`：`{"user": Me}`，下发 Cookie `ph_sid`（v1.1 HTTPS 模式下带 `Secure`）。`mustChangePassword = true` 时前端进入强制改密页。
+- 失败：`401 LOGIN_FAILED`（用户名不存在也返回此码，不泄露账号是否存在；用户名超过 32 字符或密码超过 64 字符直接返回此码）；`403 ACCOUNT_LOCKED`（`retryAfterSeconds`；锁定期内密码正确也返回）；`403 ACCOUNT_DISABLED`（仅在密码正确时返回，避免借此探测账号）；`429 RATE_LIMITED`（v1.1 草案，同 IP 请求频率超限，早于密码校验拦截，不计入账号锁定次数）。
 - 规则：密码错误计数 +1，第 5 次错误时锁定 10 分钟并返回 `ACCOUNT_LOCKED`；成功登录清零。
 
 #### AUTH-02 退出

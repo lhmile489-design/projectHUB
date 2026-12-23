@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>20 云端模式·初始化口令与限流态 1440 - ProjectHub 设计稿</title>
+  <link rel="stylesheet" href="../tokens.css" />
+  <link rel="stylesheet" href="../design-system.css" />
+</head>
+<body>
+  <div class="screen-stage">
+    <div class="artboard-caption">
+      <div class="row gap-2">
+        <span class="mono weight-semibold text-primary">20</span>
+        <span class="weight-medium text-primary">云端模式·顶栏标识、初始化口令与 429 限流态 1440</span>
+        <span class="tag">PRD-云端部署 F26–F27（v1.1 草案）</span>
+      </div>
+      <div class="row gap-3">
+        <span class="mono">1440 × 900</span>
+        <a href="../index.html">返回设计总览</a>
+      </div>
+    </div>
+
+    <div class="artboard">
+      <!-- Cloud Auth Topbar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="brand">
+            <span class="brand-mark" aria-hidden="true">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/><path d="M8 10v4"/><path d="M12 10v2"/><path d="M16 10v6"/></svg>
+            </span>
+            <span class="brand-name">ProjectHub</span>
+            <span class="brand-tag">云端</span>
+          </div>
+          <span class="design-note">deploymentMode = "cloud" 时顶栏副标为“云端”，认证页右侧展示 HTTPS 加密传输标识</span>
+        </div>
+        <div class="topbar-right">
+          <div class="conn-status" role="status">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>
+            <span>HTTPS 加密传输 · 私有云独立部署</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="auth-canvas">
+        <div class="auth-compare-grid">
+          <!-- 20A: Cloud Init with Setup Token -->
+          <section class="auth-card auth-card--fluid" aria-labelledby="c-init-h">
+            <div class="row-between">
+              <h2 id="c-init-h" class="page-title">初始化团队工作区</h2>
+              <span class="tag">20A 云端初始化</span>
+            </div>
+            <p class="text-13 text-secondary">检测到服务端已开启初始化口令保护，请先输入运维配置的初始化口令再创建管理员账号。</p>
+
+            <div class="col gap-3">
+              <div class="form-field">
+                <label class="form-label" for="c1-token">部署初始化口令<span class="form-req">*</span></label>
+                <input id="c1-token" class="input mono is-focused" type="password" value="••••••••••••" aria-describedby="c1-token-hint" />
+                <div id="c1-token-hint" class="field-hint"><span>对应云服务器环境变量 SETUP_TOKEN，初始化后可移除</span></div>
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="c1-team">团队名称<span class="form-req">*</span></label>
+                <input id="c1-team" class="input" type="text" value="研发效能与平台组" />
+              </div>
+              <div class="form-grid">
+                <div class="form-field">
+                  <label class="form-label" for="c1-user">管理员用户名<span class="form-req">*</span></label>
+                  <input id="c1-user" class="input mono" type="text" value="zhangsan" />
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="c1-display">显示名<span class="form-req">*</span></label>
+                  <input id="c1-display" class="input" type="text" value="张三" />
+                </div>
+              </div>
+              <div class="form-grid">
+                <div class="form-field">
+                  <label class="form-label" for="c1-pwd">密码<span class="form-req">*</span></label>
+                  <input id="c1-pwd" class="input mono" type="password" value="••••••••••••" />
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="c1-pwd2">确认密码<span class="form-req">*</span></label>
+                  <input id="c1-pwd2" class="input mono" type="password" value="••••••••••••" />
+                </div>
+              </div>
+            </div>
+
+            <button type="button" class="btn btn--primary w-full">完成初始化并进入总览</button>
+          </section>
+
+          <!-- 20B: Setup Token Invalid (403 SETUP_TOKEN_INVALID) -->
+          <section class="auth-card auth-card--fluid" aria-labelledby="c-err-h">
+            <div class="row-between">
+              <h2 id="c-err-h" class="page-title">初始化团队工作区</h2>
+              <span class="badge badge--danger">20B 403 口令错误</span>
+            </div>
+            <div class="callout callout--danger" role="alert">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+              <span>初始化口令不正确，请向服务器管理员核对 SETUP_TOKEN 后重试。</span>
+            </div>
+
+            <div class="col gap-3">
+              <div class="form-field">
+                <label class="form-label" for="c2-token">部署初始化口令<span class="form-req">*</span></label>
+                <input id="c2-token" class="input input--error mono" type="password" value="••••••••" aria-invalid="true" aria-describedby="c2-token-err" />
+                <div id="c2-token-err" class="field-error" role="alert">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+                  <span>初始化口令不正确（其余已填内容已保留）</span>
+                </div>
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="c2-team">团队名称<span class="form-req">*</span></label>
+                <input id="c2-team" class="input" type="text" value="研发效能与平台组" />
+              </div>
+              <div class="form-grid">
+                <div class="form-field">
+                  <label class="form-label" for="c2-user">管理员用户名<span class="form-req">*</span></label>
+                  <input id="c2-user" class="input mono" type="text" value="zhangsan" />
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="c2-display">显示名<span class="form-req">*</span></label>
+                  <input id="c2-display" class="input" type="text" value="张三" />
+                </div>
+              </div>
+            </div>
+
+            <button type="button" class="btn btn--primary w-full">重新验证并初始化</button>
+          </section>
+
+          <!-- 20C: Public Rate Limited (429 RATE_LIMITED) -->
+          <section class="auth-card auth-card--fluid" aria-labelledby="c-rate-h">
+            <div class="row-between">
+              <h2 id="c-rate-h" class="page-title">成员登录</h2>
+              <span class="badge badge--warn">20C 429 频率限制</span>
+            </div>
+            <div class="callout callout--warn" role="alert">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6v6l4 2"/><path d="M16 21.16a10 10 0 1 1 5-8.66"/><path d="M20 15v4"/><path d="M20 21h.01"/></svg>
+              <div class="col gap-1">
+                <span class="weight-semibold">请求过于频繁，请约 48 秒后再试</span>
+                <span class="text-12">当前出口 IP 短时间登录请求次数超限，本次未消耗账号错误锁定次数。</span>
+              </div>
+            </div>
+
+            <div class="col gap-3">
+              <div class="form-field">
+                <label class="form-label" for="c3-user">用户名</label>
+                <input id="c3-user" class="input input--readonly mono" type="text" value="lisi" readonly />
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="c3-pwd">密码</label>
+                <input id="c3-pwd" class="input input--readonly mono" type="password" value="" placeholder="冷却期间不可提交" readonly />
+              </div>
+            </div>
+
+            <button type="button" class="btn btn--primary w-full is-disabled" disabled>请等待约 48 秒后再试</button>
+            <p class="text-12 text-muted">倒计时结束后自动恢复登录按钮，无需刷新页面。</p>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script src="../ui-preview.js"></script>
+</body>
+</html>

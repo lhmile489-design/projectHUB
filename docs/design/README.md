@@ -19,7 +19,7 @@
 
 ---
 
-## 2. 全部 22 张编号画板索引
+## 2. 全部 23 张编号画板索引
 
 总入口：[index.html](index.html)
 
@@ -47,6 +47,7 @@
 | `17 全局状态拼图页` | [17-global-states.html](screens/17-global-states.html) | 1440×Auto | 第8/9节 / F13 | 并发冲突、保存结果未知核实、断线/重连、会话失效覆盖、6 种确认弹窗、骨架屏、空状态、Toast |
 | `18 P1 低保真线框图合集` | [18-p1-wireframes.html](screens/18-p1-wireframes.html) | 1440×Auto | F16–F20 | 5 列状态看板、周一月历、今天锚点甘特时间线、总览 4 图表、汇报导出弹窗 |
 | `19 组件与令牌汇总页` | [19-components-tokens.html](screens/19-components-tokens.html) | 1440×Auto | DESIGN v0.2 | **顶部实时微交互体验台** + 配色与实测对比度、字阶、按钮 4×5 矩阵、成功/错误双通道输入框、徽标全集 |
+| `20 云端模式·初始化口令与限流态 1440` | [20-cloud-auth-states-1440.html](screens/20-cloud-auth-states-1440.html) | 1440×900 | PRD-云端部署 F26–F27（v1.1 草案） | 云端顶栏标识与 HTTPS 加密提示、首次初始化口令输入与 403 错口令态、登录页 429 频率限制倒计时态 |
 
 ---
 
