@@ -89,7 +89,7 @@ func registerAuthRoutes(mux *http.ServeMux, service *auth.Service, log *slog.Log
 			return
 		}
 		w.Header().Set("Cache-Control", "no-store")
-		http.SetCookie(w, auth.SessionCookie(result.Token))
+		http.SetCookie(w, service.SessionCookie(result.Token))
 		writeJSON(w, http.StatusOK, struct {
 			User auth.User `json:"user"`
 		}{User: result.User})
@@ -105,7 +105,7 @@ func registerAuthRoutes(mux *http.ServeMux, service *auth.Service, log *slog.Log
 			httpx.WriteError(w, r, err)
 			return
 		}
-		http.SetCookie(w, auth.ClearSessionCookie())
+		http.SetCookie(w, service.ClearSessionCookie())
 		w.WriteHeader(http.StatusNoContent)
 	})
 
@@ -133,6 +133,13 @@ func registerAuthRoutes(mux *http.ServeMux, service *auth.Service, log *slog.Log
 				httpx.WriteError(w, r, &httpx.Error{
 					Status: http.StatusBadRequest, Code: "VALIDATION_FAILED", Message: "请检查输入",
 					Details: map[string]any{"fields": validation.Fields},
+				})
+				return
+			}
+			if errors.Is(err, auth.ErrSessionInvalid) {
+				httpx.WriteError(w, r, &httpx.Error{
+					Status: http.StatusUnauthorized, Code: "SESSION_INVALID", Message: "登录已失效",
+					Details: map[string]any{"reason": "revoked"},
 				})
 				return
 			}
@@ -225,7 +232,7 @@ func registerAuthRoutes(mux *http.ServeMux, service *auth.Service, log *slog.Log
 
 		w.Header().Set("Cache-Control", "no-store")
 		if result.Token != "" {
-			http.SetCookie(w, auth.SessionCookie(result.Token))
+			http.SetCookie(w, service.SessionCookie(result.Token))
 			writeJSON(w, http.StatusCreated, struct {
 				User auth.User `json:"user"`
 			}{User: result.User})

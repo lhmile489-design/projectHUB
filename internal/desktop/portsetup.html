@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>修改服务端口</title>
+<style>
+  :root {
+    --bg: #f6f7fb; --surface: #ffffff; --border: #dfe3ee; --text: #101828; --muted: #5b6475;
+    --accent: #2563eb; --accent-ink: #1d4ed8; --ok: #0f7a3d; --danger: #b42318;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px; background: var(--bg); color: var(--text);
+    font: 14px/1.6 "Segoe UI", "Microsoft YaHei UI", system-ui, sans-serif; }
+  main { max-width: 440px; margin: 0 auto; padding: 24px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 12px; }
+  h1 { margin: 0 0 4px; font-size: 18px; }
+  p { margin: 0 0 12px; color: var(--muted); }
+  label { display: block; margin: 16px 0 6px; font-weight: 600; }
+  input { width: 100%; padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px;
+    font: inherit; font-family: Consolas, "Cascadia Mono", monospace; }
+  input:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+  .status { min-height: 22px; margin-top: 8px; font-size: 13px; }
+  .status.ok { color: var(--ok); } .status.bad { color: var(--danger); }
+  .urls { margin: 4px 0 0; padding: 0; list-style: none; color: var(--muted); font-size: 13px;
+    font-family: Consolas, "Cascadia Mono", monospace; }
+  .note { margin-top: 14px; padding: 10px 12px; border-radius: 8px; background: #fff7e6;
+    border: 1px solid #f5d79a; color: #7a4b00; font-size: 13px; }
+  .note code { font-family: Consolas, "Cascadia Mono", monospace; user-select: all; }
+  .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; }
+  button { padding: 9px 18px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface);
+    font: inherit; cursor: pointer; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  button.primary:hover:enabled { background: var(--accent-ink); }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>修改服务端口</h1>
+  <p id="intro"></p>
+  <label for="port">新的端口</label>
+  <input id="port" type="text" inputmode="numeric" autocomplete="off" maxlength="5" spellcheck="false">
+  <div id="status" class="status" role="status" aria-live="polite"></div>
+  <ul id="urls" class="urls"></ul>
+  <div id="env" class="note hidden">检测到环境变量 PORT，它会覆盖这里保存的端口。请先删除该环境变量，否则修改不会生效。</div>
+  <div class="note">
+    修改后其他电脑需要使用新地址访问；Windows 防火墙需放行新端口，可在管理员 PowerShell 执行：<br>
+    <code id="fw"></code>
+  </div>
+  <div class="row">
+    <button id="cancel" type="button">取消</button>
+    <button id="save" type="button" class="primary" disabled>保存并重启</button>
+  </div>
+</main>
+<script>
+(function () {
+  var boot = __BOOTSTRAP__;
+  var base = location.pathname.replace(/\/$/, "");
+  var input = document.getElementById("port");
+  var statusEl = document.getElementById("status");
+  var urlsEl = document.getElementById("urls");
+  var saveBtn = document.getElementById("save");
+  var timer = null, seq = 0, valid = false;
+
+  document.getElementById("intro").textContent = boot.running
+    ? "当前服务使用端口 " + boot.currentPort + "。修改后 ProjectHub 会自动重启。"
+    : "端口 " + boot.currentPort + " 已被占用，可能已有一个 ProjectHub 在运行。请换一个端口，保存后会自动重启。";
+  if (boot.envPortSet) document.getElementById("env").classList.remove("hidden");
+  document.getElementById("fw").textContent =
+    'New-NetFirewallRule -DisplayName "ProjectHub" -Direction Inbound -Protocol TCP -LocalPort <端口> -Action Allow -Profile Private';
+
+  function show(ok, text, urls) {
+    valid = ok;
+    statusEl.className = "status " + (ok ? "ok" : "bad");
+    statusEl.textContent = text;
+    urlsEl.textContent = "";
+    (urls || []).forEach(function (u) {
+      var li = document.createElement("li"); li.textContent = u; urlsEl.appendChild(li);
+    });
+    saveBtn.disabled = !ok;
+  }
+
+  function check() {
+    var value = input.value.trim();
+    var mine = ++seq;
+    if (!/^\d{1,5}$/.test(value)) { show(false, value ? "请输入 1–65535 的数字" : "", []); return; }
+    fetch(base + "/check?port=" + encodeURIComponent(value))
+      .then(function (r) { return r.json(); })
+      .then(function (res) { if (mine === seq) show(res.ok, res.message, res.urls); })
+      .catch(function () { if (mine === seq) show(false, "无法检测端口，请重试", []); });
+  }
+
+  input.addEventListener("input", function () {
+    saveBtn.disabled = true; valid = false;
+    clearTimeout(timer); timer = setTimeout(check, 250);
+  });
+  input.addEventListener("keydown", function (e) { if (e.key === "Enter" && valid) saveBtn.click(); });
+
+  saveBtn.addEventListener("click", function () {
+    var value = parseInt(input.value.trim(), 10);
+    saveBtn.disabled = true; input.disabled = true;
+    fetch(base + "/save", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ port: value })
+    }).then(function (r) { return r.json().then(function (res) { return { ok: r.ok, res: res }; }); })
+      .then(function (out) {
+        if (out.ok) { show(true, out.res.message, out.res.urls); saveBtn.disabled = true; return; }
+        input.disabled = false; show(false, out.res.message || "保存失败", []);
+      })
+      .catch(function () { input.disabled = false; show(false, "保存失败，请重试", []); });
+  });
+
+  document.getElementById("cancel").addEventListener("click", function () {
+    fetch(base + "/cancel", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" })
+      .catch(function () { window.close(); });
+  });
+  input.focus();
+})();
+</script>
+</body>
+</html>

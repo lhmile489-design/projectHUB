@@ -9,6 +9,8 @@ import (
 	"runtime/debug"
 	"strings"
 	"time"
+
+	"projecthub/internal/domain"
 )
 
 // MaxBodyBytes is the request body limit from API.md and the technical design.
@@ -73,13 +75,19 @@ func TraceID(next http.Handler) http.Handler {
 }
 
 // SecurityHeaders sets the baseline response headers from the technical design.
-func SecurityHeaders(next http.Handler) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Security-Policy", "default-src 'self'; frame-ancestors 'none'")
-		w.Header().Set("X-Content-Type-Options", "nosniff")
-		w.Header().Set("Referrer-Policy", "same-origin")
-		next.ServeHTTP(w, r)
-	})
+// publicHTTPS adds HSTS for deployments that users reach over https.
+func SecurityHeaders(publicHTTPS bool) Middleware {
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Security-Policy", "default-src 'self'; frame-ancestors 'none'")
+			w.Header().Set("X-Content-Type-Options", "nosniff")
+			w.Header().Set("Referrer-Policy", "same-origin")
+			if publicHTTPS {
+				w.Header().Set("Strict-Transport-Security", "max-age=31536000")
+			}
+			next.ServeHTTP(w, r)
+		})
+	}
 }
 
 // BodyLimit rejects oversized bodies and wraps unknown-length bodies with a
@@ -104,7 +112,18 @@ func BodyLimit(next http.Handler) http.Handler {
 // OriginCheck rejects cross-origin state-changing requests. A missing Origin
 // falls back to the Referer's origin; if both are absent, the request is
 // rejected. GET, HEAD and OPTIONS are not checked.
-func OriginCheck(next http.Handler) http.Handler {
+//
+// publicOrigin is the canonical address users type when a reverse proxy
+// terminates TLS; the service itself only sees plain HTTP there, so it compares
+// against that fixed value and ignores any forwarded headers. When empty (LAN
+// mode) the origin must match the request's own scheme and Host.
+func OriginCheck(publicOrigin string) Middleware {
+	return func(next http.Handler) http.Handler {
+		return originCheck(publicOrigin, next)
+	}
+}
+
+func originCheck(publicOrigin string, next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.Method {
 		case http.MethodGet, http.MethodHead, http.MethodOptions:
@@ -127,7 +146,7 @@ func OriginCheck(next http.Handler) http.Handler {
 		}
 
 		parsed, err := url.Parse(origin)
-		if err != nil || parsed.Scheme == "" || parsed.Host == "" || !sameOrigin(parsed, r) {
+		if err != nil || parsed.Scheme == "" || parsed.Host == "" || !allowedOrigin(publicOrigin, parsed, r) {
 			writeOriginRejected(w, r)
 			return
 		}
@@ -141,6 +160,14 @@ func writeOriginRejected(w http.ResponseWriter, r *http.Request) {
 		Code:    "ORIGIN_REJECTED",
 		Message: "跨站请求被拒绝",
 	})
+}
+
+func allowedOrigin(publicOrigin string, origin *url.URL, r *http.Request) bool {
+	if publicOrigin == "" {
+		return sameOrigin(origin, r)
+	}
+	got, err := domain.CanonicalOrigin(origin.Scheme + "://" + origin.Host)
+	return err == nil && got == publicOrigin
 }
 
 func sameOrigin(origin *url.URL, r *http.Request) bool {

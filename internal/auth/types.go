@@ -1,6 +1,7 @@
 package auth
 
 import (
+	"context"
 	"database/sql"
 	"errors"
 	"time"
@@ -83,4 +84,15 @@ type Service struct {
 	DB      *sql.DB
 	Now     func() time.Time
 	Revoker Revoker
+	// SecureCookies marks session cookies Secure; set when users arrive over https.
+	SecureCookies bool
+	// verify replaces password verification in tests.
+	verify func(ctx context.Context, encoded, password string) (bool, error)
+}
+
+func (s *Service) checkPassword(ctx context.Context, encoded, password string) (bool, error) {
+	if s.verify != nil {
+		return s.verify(ctx, encoded, password)
+	}
+	return verifyPassword(ctx, encoded, password)
 }

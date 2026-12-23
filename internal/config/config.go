@@ -9,6 +9,8 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+
+	"projecthub/internal/domain"
 )
 
 // Config is the runtime configuration of the HTTP service.
@@ -17,13 +19,21 @@ type Config struct {
 	Host     string
 	DataDir  string
 	LogLevel slog.Level
+	// PublicOrigin is the https origin users type when the service sits behind
+	// a reverse proxy, for example https://hub.example.com. Empty means LAN mode.
+	PublicOrigin string
 }
+
+// PublicHTTPS reports whether users reach the service over https.
+func (c Config) PublicHTTPS() bool { return strings.HasPrefix(c.PublicOrigin, "https://") }
 
 type fileConfig struct {
 	Port     *int    `json:"port"`
 	Host     *string `json:"host"`
 	DataDir  *string `json:"dataDir"`
 	LogLevel *string `json:"logLevel"`
+	// PublicOrigin is the address users type behind a reverse proxy.
+	PublicOrigin *string `json:"publicOrigin"`
 }
 
 // Load reads defaults, then an optional DATA_DIR/config.json, then environment
@@ -78,6 +88,17 @@ func Load(env func(string) string, dataDirOverride string) (Config, error) {
 		cfg.LogLevel = level
 	}
 
+	if value := strings.TrimSpace(env("PUBLIC_ORIGIN")); value != "" {
+		cfg.PublicOrigin = value
+	}
+	if cfg.PublicOrigin != "" {
+		origin, err := domain.CanonicalOrigin(cfg.PublicOrigin)
+		if err != nil {
+			return Config{}, fmt.Errorf("PUBLIC_ORIGIN %q: %w", cfg.PublicOrigin, err)
+		}
+		cfg.PublicOrigin = origin
+	}
+
 	if cfg.Port < 1 || cfg.Port > 65535 {
 		return Config{}, fmt.Errorf("PORT %d is outside 1-65535", cfg.Port)
 	}
@@ -114,6 +135,9 @@ func loadFile(path string, cfg *Config) error {
 	}
 	if file.DataDir != nil {
 		cfg.DataDir = filepath.Clean(*file.DataDir)
+	}
+	if file.PublicOrigin != nil {
+		cfg.PublicOrigin = strings.TrimSpace(*file.PublicOrigin)
 	}
 	if file.LogLevel != nil {
 		level, err := parseLogLevel(*file.LogLevel)

@@ -3,15 +3,20 @@ package desktop
 import (
 	"context"
 	_ "embed"
+	"errors"
+	"fmt"
 	"io/fs"
 	"log"
 	"os"
+	"strings"
+	"sync"
 	"sync/atomic"
 	"time"
 
 	"github.com/egoist/mygo"
 
 	"projecthub/internal/app"
+	"projecthub/internal/config"
 )
 
 //go:embed tray.png
@@ -23,6 +28,9 @@ type App struct {
 	window   atomic.Pointer[mygo.Window]
 	tray     *mygo.Tray
 	quitting atomic.Bool
+
+	setupMu     sync.Mutex
+	setupWindow *mygo.Window
 }
 
 // Run starts the desktop shell. The second instance returns without starting
@@ -71,7 +79,11 @@ func (d *App) start(web fs.FS, version string) {
 		Version:         version,
 	})
 	if err != nil {
-		d.fatal("ProjectHub 无法启动：端口可能已被占用，可能已有一个 ProjectHub 在运行。", err)
+		if errors.Is(err, app.ErrListen) {
+			d.handleListenFailure(dataDir, err)
+			return
+		}
+		d.fatal("ProjectHub 无法启动", err)
 		return
 	}
 	d.runtime.Store(runtime)
@@ -134,6 +146,12 @@ func (d *App) createTray(runtime *app.Runtime) error {
 			},
 		},
 		lanMenuItem(runtime),
+		{
+			Label: "修改端口…",
+			Click: func(*mygo.MenuItem, *mygo.Window) {
+				d.openPortSetup(runtime.Config.DataDir, runtime.Config.Host, runtime.Config.Port, true)
+			},
+		},
 		mygo.Separator(),
 		{
 			Label:   "开机启动",
@@ -225,21 +243,120 @@ func (d *App) fatal(message string, err error) {
 }
 
 func (d *App) showError(message, detail string) {
-	parent := d.window.Load()
-	if parent == nil {
-		parent = mygo.NewWindow(mygo.WindowOptions{
-			Title:  "ProjectHub",
-			Width:  420,
-			Height: 200,
-			Hidden: true,
-			URL:    "about:blank",
-		})
-	}
 	_, _ = mygo.Dialog.Message(mygo.MessageOptions{
-		Parent:  parent,
+		Parent:  d.messageParent(),
 		Type:    mygo.MessageError,
 		Title:   "ProjectHub",
 		Message: message,
 		Detail:  detail,
+	})
+}
+
+// handleListenFailure runs when the HTTP listener could not start. Instead of
+// a dead-end error it offers the port change window.
+func (d *App) handleListenFailure(dataDir string, startErr error) {
+	cfg, err := config.Load(os.Getenv, dataDir)
+	if err != nil {
+		d.fatal("ProjectHub 无法启动", startErr)
+		return
+	}
+	log.Printf("projecthub: listen failed on port %d: %v", cfg.Port, startErr)
+
+	result, err := mygo.Dialog.Message(mygo.MessageOptions{
+		Parent:        d.messageParent(),
+		Type:          mygo.MessageError,
+		Title:         "ProjectHub",
+		Message:       fmt.Sprintf("ProjectHub 无法启动：端口 %d 已被占用", cfg.Port),
+		Detail:        "可能已有一个 ProjectHub 在运行，也可能被其他程序占用。你可以换一个端口继续使用。",
+		Buttons:       []string{"修改端口…", "退出"},
+		DefaultButton: 0,
+		CancelButton:  1,
+	})
+	if err != nil || result.Button != 0 {
+		d.quitting.Store(true)
+		mygo.App.Quit()
+		return
+	}
+	d.openPortSetup(dataDir, cfg.Host, cfg.Port, false)
+}
+
+// openPortSetup shows the port change window. running tells whether the
+// service is already up (tray entry) or failed to start (listen error).
+func (d *App) openPortSetup(dataDir, host string, port int, running bool) {
+	d.setupMu.Lock()
+	if existing := d.setupWindow; existing != nil {
+		d.setupMu.Unlock()
+		existing.Show()
+		existing.Focus()
+		return
+	}
+	d.setupMu.Unlock()
+
+	var window atomic.Pointer[mygo.Window]
+	var saved atomic.Bool
+	setup := &portSetup{
+		dataDir:        dataDir,
+		host:           host,
+		currentPort:    port,
+		currentRunning: running,
+		envPortSet:     strings.TrimSpace(os.Getenv("PORT")) != "",
+	}
+	setup.onSaved = func(int) {
+		saved.Store(true)
+		d.quitting.Store(true)
+		mygo.App.Relaunch()
+	}
+	setup.onCancel = func() {
+		if w := window.Load(); w != nil {
+			w.Close()
+		}
+	}
+	url, stop, err := setup.serve()
+	if err != nil {
+		d.showError("ProjectHub 无法打开端口设置", err.Error())
+		if !running {
+			d.quitting.Store(true)
+			mygo.App.Quit()
+		}
+		return
+	}
+
+	setupWin := mygo.NewWindow(mygo.WindowOptions{
+		Title:           "ProjectHub - 修改端口",
+		Width:           520,
+		Height:          560,
+		UseContentSize:  true,
+		BackgroundColor: "#F6F7FB",
+		URL:             url,
+	})
+	window.Store(setupWin)
+	setupWin.Show()
+	setupWin.Focus()
+	d.setupMu.Lock()
+	d.setupWindow = setupWin
+	d.setupMu.Unlock()
+
+	setupWin.OnClose(func(*mygo.CloseEvent) {
+		stop()
+		d.setupMu.Lock()
+		d.setupWindow = nil
+		d.setupMu.Unlock()
+		if !running && !saved.Load() {
+			d.quitting.Store(true)
+			mygo.App.Quit()
+		}
+	})
+}
+
+func (d *App) messageParent() *mygo.Window {
+	if parent := d.window.Load(); parent != nil {
+		return parent
+	}
+	return mygo.NewWindow(mygo.WindowOptions{
+		Title:  "ProjectHub",
+		Width:  420,
+		Height: 200,
+		Hidden: true,
+		URL:    "about:blank",
 	})
 }

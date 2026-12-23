@@ -69,25 +69,27 @@ func CreateSession(ctx context.Context, tx *sql.Tx, userID int64, userAgent stri
 }
 
 // SessionCookie builds the exact ph_sid cookie defined by the API contract.
-func SessionCookie(token string) *http.Cookie {
+func (s *Service) SessionCookie(token string) *http.Cookie {
 	return &http.Cookie{
 		Name:     SessionCookieName,
 		Value:    token,
 		Path:     "/",
 		MaxAge:   int(SessionMaxAge / time.Second),
 		HttpOnly: true,
+		Secure:   s.SecureCookies,
 		SameSite: http.SameSiteLaxMode,
 	}
 }
 
 // ClearSessionCookie expires the session cookie.
-func ClearSessionCookie() *http.Cookie {
+func (s *Service) ClearSessionCookie() *http.Cookie {
 	return &http.Cookie{
 		Name:     SessionCookieName,
 		Value:    "",
 		Path:     "/",
 		MaxAge:   -1,
 		HttpOnly: true,
+		Secure:   s.SecureCookies,
 		SameSite: http.SameSiteLaxMode,
 	}
 }

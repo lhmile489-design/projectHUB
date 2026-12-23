@@ -93,7 +93,7 @@ func (s *Service) Middleware(next http.Handler) http.Handler {
 				return
 			}
 			session.LastSeen = now
-			http.SetCookie(w, SessionCookie(token))
+			http.SetCookie(w, s.SessionCookie(token))
 		}
 
 		if session.User.MustChangePassword && path != "/api/me/password" {

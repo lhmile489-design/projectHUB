@@ -24,6 +24,10 @@ import (
 	"projecthub/internal/store"
 )
 
+// ErrListen marks a startup failure caused by the HTTP listener, most often a
+// port that is already in use. Desktop mode uses it to offer a port change.
+var ErrListen = errors.New("listen")
+
 // StartOptions configures the shared HTTP service startup.
 type StartOptions struct {
 	DataDirOverride string
@@ -110,7 +114,7 @@ func Start(opts StartOptions) (*Runtime, error) {
 	listener, err := net.Listen("tcp", addr)
 	if err != nil {
 		closeOnError(db)
-		return nil, fmt.Errorf("listen %s: %w", addr, err)
+		return nil, fmt.Errorf("%w %s: %w", ErrListen, addr, err)
 	}
 
 	version := opts.Version

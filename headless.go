@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"os"
 	"os/signal"
@@ -35,6 +36,9 @@ func runHeadless() error {
 		Version:         version,
 	})
 	if err != nil {
+		if errors.Is(err, app.ErrListen) {
+			return fmt.Errorf("%w\n端口无法使用：请在数据目录的 config.json 里修改 \"port\"（例如 {\"port\": 8090}），或设置环境变量 PORT 后重新启动", err)
+		}
 		return err
 	}
 	return runtime.Wait(ctx)

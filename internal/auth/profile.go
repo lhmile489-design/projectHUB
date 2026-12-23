@@ -33,50 +33,69 @@ func (s *Service) ChangePassword(ctx context.Context, sessionID, userID int64, c
 		}}}
 	}
 
+	// Hashing happens before the transaction so that it never holds the write lock.
+	var username, hash string
+	if err := s.DB.QueryRowContext(ctx,
+		"SELECT username, password_hash FROM users WHERE id = ?", userID,
+	).Scan(&username, &hash); err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return ErrSessionInvalid
+		}
+		return fmt.Errorf("load password user: %w", err)
+	}
+
+	incorrect := &ValidationError{Fields: []FieldError{{
+		Path: "currentPassword", Rule: "incorrect", Message: "当前密码错误",
+	}}}
+	ok, err := s.checkPassword(ctx, hash, currentPassword)
+	if err != nil {
+		return fmt.Errorf("verify current password: %w", err)
+	}
+	if !ok {
+		return incorrect
+	}
+	if strings.EqualFold(newPassword, username) {
+		return &ValidationError{Fields: []FieldError{{
+			Path: "newPassword", Rule: "same_as_username", Message: "新密码不能与用户名相同",
+		}}}
+	}
+	same, err := s.checkPassword(ctx, hash, newPassword)
+	if err != nil {
+		return fmt.Errorf("compare new password: %w", err)
+	}
+	if same {
+		return &ValidationError{Fields: []FieldError{{
+			Path: "newPassword", Rule: "same_as_current", Message: "新密码不能与当前密码相同",
+		}}}
+	}
+	newHash, err := hashPassword(ctx, newPassword)
+	if err != nil {
+		return err
+	}
+
 	now := s.now()
-	err := store.Tx(ctx, s.DB, func(tx *sql.Tx) error {
-		var username, hash string
-		if err := tx.QueryRowContext(ctx,
-			"SELECT username, password_hash FROM users WHERE id = ?", userID,
-		).Scan(&username, &hash); err != nil {
-			if errors.Is(err, sql.ErrNoRows) {
-				return ErrSessionInvalid
-			}
-			return fmt.Errorf("load password user: %w", err)
+	err = store.Tx(ctx, s.DB, func(tx *sql.Tx) error {
+		// The account and session may have been revoked while we were hashing.
+		var disabled, live int
+		if err := tx.QueryRowContext(ctx, `SELECT disabled_at IS NOT NULL,
+			EXISTS (SELECT 1 FROM sessions WHERE id = ? AND user_id = users.id)
+			FROM users WHERE id = ?`, sessionID, userID).Scan(&disabled, &live); err != nil {
+			return fmt.Errorf("reload password user: %w", err)
 		}
-
-		ok, err := VerifyPassword(hash, currentPassword)
-		if err != nil {
-			return fmt.Errorf("verify current password: %w", err)
+		if disabled != 0 || live == 0 {
+			return ErrSessionInvalid
 		}
-		if !ok {
-			return &ValidationError{Fields: []FieldError{{
-				Path: "currentPassword", Rule: "incorrect", Message: "当前密码错误",
-			}}}
-		}
-		if strings.EqualFold(newPassword, username) {
-			return &ValidationError{Fields: []FieldError{{
-				Path: "newPassword", Rule: "same_as_username", Message: "新密码不能与用户名相同",
-			}}}
-		}
-		same, err := VerifyPassword(hash, newPassword)
-		if err != nil {
-			return fmt.Errorf("compare new password: %w", err)
-		}
-		if same {
-			return &ValidationError{Fields: []FieldError{{
-				Path: "newPassword", Rule: "same_as_current", Message: "新密码不能与当前密码相同",
-			}}}
-		}
-
-		newHash, err := HashPassword(newPassword)
-		if err != nil {
-			return err
-		}
-		if _, err := tx.ExecContext(ctx, `UPDATE users
+		updated, err := tx.ExecContext(ctx, `UPDATE users
 			SET password_hash = ?, must_change_password = 0, updated_at = ?, updated_by = ?
-			WHERE id = ?`, newHash, now.UnixMilli(), userID, userID); err != nil {
+			WHERE id = ? AND password_hash = ?`, newHash, now.UnixMilli(), userID, userID, hash)
+		if err != nil {
 			return fmt.Errorf("update password: %w", err)
+		}
+		// Someone else replaced the password while we were hashing.
+		if rows, err := updated.RowsAffected(); err != nil {
+			return fmt.Errorf("update password: %w", err)
+		} else if rows == 0 {
+			return incorrect
 		}
 		if _, err := tx.ExecContext(ctx,
 			"DELETE FROM sessions WHERE user_id = ? AND id <> ?", userID, sessionID,

@@ -49,6 +49,9 @@ func New(deps Deps) http.Handler {
 	if service == nil && deps.DB != nil {
 		service = auth.New(deps.DB)
 	}
+	if service != nil {
+		service.SecureCookies = deps.Config.PublicHTTPS()
+	}
 	if service != nil && deps.Realtime != nil {
 		service.Revoker = deps.Realtime
 	}
@@ -117,9 +120,9 @@ func newHandler(mux *http.ServeMux, deps Deps, services ...*auth.Service) http.H
 		httpx.Recover(log),
 		httpx.TraceID,
 		httpx.RequestLogger(log),
-		httpx.SecurityHeaders,
+		httpx.SecurityHeaders(deps.Config.PublicHTTPS()),
 		httpx.BodyLimit,
-		httpx.OriginCheck,
+		httpx.OriginCheck(deps.Config.PublicOrigin),
 		httpx.DataUnavailable(deps.DataUnavailable),
 		last,
 	)

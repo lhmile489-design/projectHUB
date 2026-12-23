@@ -1,10 +1,12 @@
 package auth
 
 import (
+	"context"
 	"crypto/rand"
 	"crypto/subtle"
 	"encoding/base64"
 	"fmt"
+	"runtime"
 	"strconv"
 	"strings"
 
@@ -23,13 +25,42 @@ const (
 	hashVersion = "scrypt"
 )
 
+var scryptKeyFunc = scrypt.Key
+
+// hashSlots bounds concurrent scrypt runs. Each one holds about 32 MiB, and
+// login is reachable without a session, so an unbounded number of them would
+// let anonymous requests exhaust the memory of a small server.
+var hashSlots = make(chan struct{}, hashConcurrency())
+
+func hashConcurrency() int {
+	return min(max(runtime.NumCPU(), 2), 4)
+}
+
+// deriveKey runs scrypt once a slot is free, giving up when ctx ends first.
+func deriveKey(ctx context.Context, password, salt []byte, n, r, p, keyLen int) ([]byte, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	select {
+	case hashSlots <- struct{}{}:
+	case <-ctx.Done():
+		return nil, ctx.Err()
+	}
+	defer func() { <-hashSlots }()
+	return scryptKeyFunc(password, salt, n, r, p, keyLen)
+}
+
 // HashPassword returns a self-describing scrypt hash.
 func HashPassword(password string) (string, error) {
+	return hashPassword(context.Background(), password)
+}
+
+func hashPassword(ctx context.Context, password string) (string, error) {
 	salt := make([]byte, scryptSalt)
 	if _, err := rand.Read(salt); err != nil {
 		return "", fmt.Errorf("generate salt: %w", err)
 	}
-	key, err := scrypt.Key([]byte(password), salt, scryptN, scryptR, scryptP, scryptKey)
+	key, err := deriveKey(ctx, []byte(password), salt, scryptN, scryptR, scryptP, scryptKey)
 	if err != nil {
 		return "", fmt.Errorf("derive password key: %w", err)
 	}
@@ -43,6 +74,10 @@ func HashPassword(password string) (string, error) {
 // VerifyPassword reports whether password matches encoded. It returns an
 // error only when the stored hash is malformed or uses unsupported parameters.
 func VerifyPassword(encoded, password string) (bool, error) {
+	return verifyPassword(context.Background(), encoded, password)
+}
+
+func verifyPassword(ctx context.Context, encoded, password string) (bool, error) {
 	parts := strings.Split(encoded, "$")
 	if len(parts) != 6 || parts[0] != hashVersion {
 		return false, fmt.Errorf("unsupported password hash format")
@@ -70,7 +105,7 @@ func VerifyPassword(encoded, password string) (bool, error) {
 	if err != nil {
 		return false, fmt.Errorf("invalid scrypt key")
 	}
-	got, err := scrypt.Key([]byte(password), salt, n, r, p, len(want))
+	got, err := deriveKey(ctx, []byte(password), salt, n, r, p, len(want))
 	if err != nil {
 		return false, fmt.Errorf("derive password key: %w", err)
 	}
